@@ -77,6 +77,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [MIT](LICENSE)
 
+## Support
+
+GlanceFold is free and open source. If it helps you organize your folders,
+you can support development on [Afdian （爱发电）](https://afdian.com/a/glancefold).
+Thank you!
 ---
 
 ## 中文说明
@@ -98,6 +103,9 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 86KB，不用安装�
 
 下载 Releases 里的 exe 解压双击即可（Windows 10/11 自带 .NET Framework 4.8）。
 exe 暂无数字签名，首次运行 SmartScreen 可能拦截，点「更多信息 → 仍要运行」。
+## 支持开发
+GlanceFold 免费开源。如果它帮你把文件夹整理得更顺眼，
+欢迎在 [爱发电](https://afdian.com/a/glancefold) 发电支持，谢谢！
 
 ## 日本語の説明
 
