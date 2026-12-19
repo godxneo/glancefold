@@ -12,8 +12,6 @@ together.
 
 ![GlanceFold preview](docs/glancefold-screenshot.png)
 
-*Interface preview illustration. A real screenshot will replace this.*
-
 ## Features
 
 - **Cover cards** — each subfolder/file is a card with a cover image, name,
@@ -85,7 +83,9 @@ Thank you!
 ---
 
 ## 中文说明
+
 ![GlanceFold preview](docs/glancefold-square-promo-zh.png)
+
 **把 Windows 文件夹变成封面卡片墙，像浏览器一样用标签页浏览。**
 
 GlanceFold 是一个极小的绿色软件（单个 exe 约 86KB，不用安装、不用注册、
