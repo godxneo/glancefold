@@ -1,0 +1,185 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Linq;
+using System.Threading;
+
+namespace GlanceFold;
+
+internal static class Scanner
+{
+    static readonly string[] Pictures = { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".avif" };
+    static readonly string[] Priority = { "cover", "封面", "poster", "folder", "thumb", "thumbnail", "preview" };
+    static readonly Dictionary<string, string> Types = new(Paths.Compare);
+    static Scanner()
+    {
+        void Map(string kind, params string[] extensions)
+        {
+            foreach (string ext in extensions) Types[ext] = kind;
+        }
+        Map("图片", Pictures);
+        Map("视频", ".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v", ".wmv", ".mpeg");
+        Map("音频", ".mp3", ".wav", ".flac", ".m4a", ".ogg", ".aac");
+        Map("文档", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt", ".md");
+        Map("程序", ".exe", ".bat", ".lnk", ".msi", ".cmd", ".com", ".ps1", ".vbs", ".js", ".url",
+            ".scr", ".reg", ".hta", ".wsf", ".pif", ".cpl", ".msc", ".msp", ".vbe", ".jse", ".appref-ms");
+    }
+
+    public static string Classify(string ext) => Types.TryGetValue(ext, out var kind) ? kind : "其他";
+
+    public static bool IsFileError(Exception e) => e is IOException || e is UnauthorizedAccessException ||
+        e is System.Security.SecurityException || e is ArgumentException || e is NotSupportedException;
+
+    static bool Visible(FileSystemInfo file)
+    {
+        if (file.Name.StartsWith(".", StringComparison.Ordinal) || file.Name.StartsWith("$", StringComparison.Ordinal)) return false;
+        return (file.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0;
+    }
+    static bool CanDescend(FileSystemInfo file) => (file.Attributes & FileAttributes.ReparsePoint) == 0;
+
+    // Directory enumeration does no image decoding or recursive size calculation.
+    public static bool Read(Tab owner, string path, CancellationToken token, Action<List<Entry>> publish)
+    {
+        bool partial = false;
+        var batch = new List<Entry>();
+        int threshold = 48;
+        foreach (var file in new DirectoryInfo(path).EnumerateFileSystemInfos())
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                if (!Visible(file)) continue;
+                batch.Add(new Entry(owner, file, file is DirectoryInfo, token));
+            }
+            catch (Exception ex) when (IsFileError(ex)) { partial = true; }
+            if (batch.Count >= threshold)
+            {
+                publish(batch);
+                batch = new List<Entry>();
+                threshold = 1024;
+            }
+        }
+        if (batch.Count > 0) publish(batch);
+        return partial;
+    }
+
+    // Full traversal with cancellation. Never rank an incomplete total as exact.
+    public static Stats Measure(string path, CancellationToken token)
+    {
+        var result = new Stats();
+        var stack = new Stack<DirectoryInfo>();
+        stack.Push(new DirectoryInfo(path));
+        while (stack.Count > 0)
+        {
+            token.ThrowIfCancellationRequested();
+            var root = stack.Pop();
+            try
+            {
+                if (!root.Exists || !CanDescend(root)) { result.Partial = true; continue; }
+                foreach (var file in root.EnumerateFileSystemInfos())
+                {
+                    token.ThrowIfCancellationRequested();
+                    try
+                    {
+                        if (!Visible(file)) continue;
+                        if (file is DirectoryInfo child)
+                        {
+                            if (CanDescend(child)) stack.Push(child);
+                            else result.Partial = true;
+                        }
+                        else
+                        {
+                            result.Bytes += ((FileInfo)file).Length;
+                            result.Count++;
+                        }
+                    }
+                    catch (Exception ex) when (IsFileError(ex)) { result.Partial = true; }
+                }
+            }
+            catch (Exception ex) when (IsFileError(ex)) { result.Partial = true; }
+        }
+        return result;
+    }
+
+    public static string FindCover(string path, CancellationToken token)
+    {
+        try
+        {
+            var dir = new DirectoryInfo(path);
+            if (!dir.Exists || !CanDescend(dir)) return null;
+            // Named covers have priority regardless of enumeration order or folder size.
+            foreach (string name in Priority)
+                foreach (string ext in Pictures)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var candidate = new FileInfo(Path.Combine(path, name + ext));
+                    if (candidate.Exists && Visible(candidate)) return candidate.FullName;
+                }
+            string first = FirstPicture(dir, 3000, token);
+            if (first != null) return first;
+            foreach (var child in dir.EnumerateDirectories().Take(20))
+            {
+                token.ThrowIfCancellationRequested();
+                try
+                {
+                    if (!Visible(child) || !CanDescend(child)) continue;
+                    first = FirstPicture(child, 500, token);
+                    if (first != null) return first;
+                }
+                catch (Exception ex) when (IsFileError(ex)) { }
+            }
+        }
+        catch (Exception ex) when (IsFileError(ex)) { }
+        return null;
+    }
+
+    static string FirstPicture(DirectoryInfo dir, int limit, CancellationToken token)
+    {
+        string best = null;
+        foreach (var file in dir.EnumerateFiles().Take(limit))
+        {
+            token.ThrowIfCancellationRequested();
+            if (Classify(file.Extension) != "图片" || !Visible(file)) continue;
+            if (best == null || Paths.Compare.Compare(file.FullName, best) < 0) best = file.FullName;
+        }
+        return best;
+    }
+
+    public static Bitmap Thumbnail(Entry item)
+    {
+        item.Lifetime.ThrowIfCancellationRequested();
+        string picture = item.Folder ? FindCover(item.Path, item.Lifetime) : item.Kind == "图片" ? item.Path : null;
+        item.Lifetime.ThrowIfCancellationRequested();
+        if (picture != null)
+        {
+            var bmp = Decode(picture);
+            if (bmp != null) return bmp;
+            return ShellThumb.Get(picture, 262, 148);
+        }
+        return item.Folder ? null : ShellThumb.Get(item.Path, 262, 148);
+    }
+
+    static Bitmap Decode(string path)
+    {
+        Bitmap result = null;
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var source = Image.FromStream(stream, false, false);
+            double scale = Math.Max(262.0 / source.Width, 148.0 / source.Height);
+            int w = Math.Max(1, (int)(262 / scale)), h = Math.Max(1, (int)(148 / scale));
+            result = new Bitmap(262, 148);
+            using var g = Graphics.FromImage(result);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.DrawImage(source, new Rectangle(0, 0, 262, 148), new Rectangle((source.Width - w) / 2, (source.Height - h) / 2, w, h), GraphicsUnit.Pixel);
+            return result;
+        }
+        catch (Exception)
+        {
+            result?.Dispose();
+            return null; // GDI+ may report a malformed image as OutOfMemoryException.
+        }
+    }
+}
