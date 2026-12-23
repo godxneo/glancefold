@@ -12,6 +12,34 @@ together. Since v1.9.0 you can also manage files right in the card view.
 
 ![GlanceFold preview](docs/glancefold-screenshot.png)
 
+## What's new in v1.10.0
+
+Bookmarks keep frequently used folders close at hand. Use the star or Ctrl+D to add or remove the current folder. Bookmarks persist across sessions and follow folder moves or renames made in the app.
+
+Switch between cards and a detailed list with Ctrl+1 and Ctrl+2. The list shows thumbnails, names, sizes, modified times and types, with sortable columns and familiar selection and file-management actions.
+
+1.10.0 新增常用书签和详细列表：用星标或 Ctrl+D 收藏当前目录，使用 Ctrl+1 / Ctrl+2 切换卡片与列表。列表支持缩略图、排序和文件管理。
+
+![v1.10.0 cards and bookmarks](assets/glancefold/v1.10.0/cards.png)
+
+![v1.10.0 file management](assets/glancefold/v1.10.0/files.png)
+
+![v1.10.0 detailed list](assets/glancefold/v1.10.0/list.png)
+
+## Browse local folders by cover
+
+Switch between games, movies, albums and design projects. Double-click a folder to open it. Select a photo, press Space to preview it, then use the arrow keys to browse.
+
+![GlanceFold switching collections and previewing photos](assets/glancefold/en/demo.gif)
+
+| Game library | Movie wall |
+| --- | --- |
+| ![Game folder covers](assets/glancefold/en/games.webp) | ![Movie posters](assets/glancefold/en/cinema.webp) |
+| **Photo albums** | **Design assets** |
+| ![Travel photography](assets/glancefold/en/photos.webp) | ![Design projects](assets/glancefold/en/design.webp) |
+
+*Captured from GlanceFold 1.9.0 with AI-generated sample artwork and photos.*
+
 ## Features
 
 - **Cover cards** — each subfolder/file is a card with a cover image, name,
