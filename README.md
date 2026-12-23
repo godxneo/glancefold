@@ -10,7 +10,7 @@ together. Since v1.9.0 you can also manage files right in the card view.
 
 > 中文说明见下方 · 日本語の説明は下にあります
 
-![GlanceFold preview](docs/glancefold-screenshot.png)
+![GlanceFold v1.11.0](docs/screenshot.png)
 
 ## What's new in v1.10.0
 
