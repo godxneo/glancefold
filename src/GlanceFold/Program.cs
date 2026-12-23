@@ -13,9 +13,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("GlanceFold")]
 [assembly: AssemblyProduct("GlanceFold")]
 [assembly: AssemblyCompany("GlanceFold")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
-[assembly: AssemblyInformationalVersion("1.7.0")]
+[assembly: AssemblyVersion("1.10.0.0")]
+[assembly: AssemblyFileVersion("1.10.0.0")]
+[assembly: AssemblyInformationalVersion("1.10.0")]
 [assembly: InternalsVisibleTo("GalleryTests")]
 
 namespace GlanceFold;
@@ -44,6 +44,8 @@ internal static class Program
             }
         }
         catch (Exception ex) when (Scanner.IsFileError(ex)) { }
+        Application.ThreadException += (_, e) =>
+            MessageBox.Show(e.Exception.Message, "GlanceFold", MessageBoxButtons.OK, MessageBoxIcon.Error);
         var store = new Settings(settingsDir);
         string start = args.Length > 0 ? Paths.Normalize(args[0]) : null;
         using var form = new MainForm(store, start);
@@ -78,6 +80,13 @@ internal sealed class Settings
 {
     readonly string directory;
     public Settings(string dir) { directory = dir; }
+    public Preferences ReadPreferences()
+    {
+        try {return Preferences.Parse(File.ReadAllText(Path.Combine(directory,"options.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new Preferences();}
+    }
+    public void SavePreferences(Preferences prefs)=>Write("options.txt",prefs.Encode());
+
     public string Language
     {
         get
@@ -86,6 +95,53 @@ internal sealed class Settings
             catch (Exception ex) when (Scanner.IsFileError(ex)) { return null; }
         }
     }
+
+    public int CardSize
+    {
+        get
+        {
+            try
+            {
+                if (int.TryParse(File.ReadAllText(Path.Combine(directory, "card-size.txt")).Trim(), out int size))
+                    return Math.Max(0, Math.Min(GalleryGrid.CardFactors.Length - 1, size));
+            }
+            catch (Exception ex) when (Scanner.IsFileError(ex)) { }
+            return GalleryGrid.DefaultCardSize;
+        }
+    }
+    public void SaveCardSize(int index) => Write("card-size.txt", index.ToString());
+
+    public bool ShowHidden
+    {
+        get
+        {
+            try { return File.ReadAllText(Path.Combine(directory, "show-hidden.txt")).Trim() == "1"; }
+            catch (Exception ex) when (Scanner.IsFileError(ex)) { return false; }
+        }
+    }
+    public void SaveShowHidden(bool show) => Write("show-hidden.txt", show ? "1" : "0");
+
+    public bool Details
+    {
+        get
+        {
+            try {return File.ReadAllText(Path.Combine(directory,"view-mode.txt")).Trim()=="details";}
+            catch(Exception e) when(Scanner.IsFileError(e)){return false;}
+        }
+    }
+    internal void SaveDetails(bool value)=>Write("view-mode.txt",value?"details":"cards");
+    internal List<string> ReadBookmarks()
+    {
+        try
+        {
+            return File.ReadAllLines(Path.Combine(directory,"bookmarks.txt"))
+                .Where(s=>s.Length>=3 && (s.StartsWith(@"\\") || (s[1]==':' && (s[2]=='\\'||s[2]=='/'))))
+                .Select(Paths.Normalize).Where(p=>p!=null).Distinct(Paths.Compare).ToList();
+        }
+        catch(FileNotFoundException){return new List<string>();}
+        catch(DirectoryNotFoundException){return new List<string>();}
+    }
+    internal void SaveBookmarks(IEnumerable<string> paths)=>Write("bookmarks.txt",string.Join(Environment.NewLine,paths));
 
     public List<string> ReadFolders()
     {
@@ -119,18 +175,62 @@ internal sealed class Settings
     }
 }
 
+// Keep only metadata in the history. Entries and bitmaps belong to a single scan.
+internal sealed class ViewPosition
+{
+    public readonly string Path;
+    public readonly int Index, Top;
+
+    public ViewPosition(string path, int index, int top)
+    {
+        Path = path;
+        Index = index;
+        Top = top;
+    }
+}
+
+internal sealed class TabState
+{
+    // All may contain multiple owners with a navigation stack. Follow the last action.
+    static long sequence;
+    internal readonly long Order = Interlocked.Increment(ref sequence);
+    string path;
+    readonly string query;
+    internal void Remap(Func<string,string> map)=>path=map(path);
+    readonly int sort;
+    readonly ViewPosition position;
+
+    public TabState(Tab tab)
+    {
+        path = tab.Current;
+        query = tab.Query;
+        sort = tab.Sort;
+        position = tab.Position;
+    }
+
+    public void Restore(Tab tab)
+    {
+        tab.Current = path;
+        tab.Query = query;
+        tab.Sort = sort;
+        tab.Position = position;
+    }
+}
+
 // Each instance is the tab's stable identity. Different tabs may visit the same path.
 internal sealed class Tab
 {
-    public readonly string Origin;
+    public string Origin;
     public string Current;
-    public readonly Stack<string> History = new();
+    public readonly Stack<(TabState Owner, TabState All)> History = new();
+    public readonly Stack<(TabState Owner, TabState All)> Forward = new();
     public readonly List<Entry> Items = new();
     public CancellationTokenSource Job;
     public bool Scanning, Calculating, Partial, Temporary;
     public string Error;
     public string Query = "";
-    public int Sort, Scroll;
+    public int Sort;
+    public ViewPosition Position;
     public Tab(string path) { Current = Origin = path; }
 }
 
@@ -141,6 +241,7 @@ internal sealed class Entry
     public readonly DateTime Changed;
     public readonly CancellationToken Lifetime;
     public bool Folder => Kind == "文件夹";
+    public readonly bool Hidden;
     public Stats Info;
     public Entry(Tab owner, FileSystemInfo file, bool directory, CancellationToken lifetime)
     {
@@ -150,7 +251,20 @@ internal sealed class Entry
         Name = file.Name;
         Changed = file.LastWriteTimeUtc;
         Kind = directory ? "文件夹" : Scanner.Classify(file.Extension);
+        Hidden = file.Name.StartsWith(".", StringComparison.Ordinal)
+            || (file.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0;
         if (!directory) Info = new Stats { Bytes = ((FileInfo)file).Length };
+    }
+
+    internal string DisplayType
+    {
+        get
+        {
+            string type=L10n.Kind(Kind);
+            if(Folder)return type;
+            string ext=System.IO.Path.GetExtension(Name).TrimStart('.');
+            return ext.Length==0?type:ext.ToUpperInvariant()+" "+type;
+        }
     }
 
     public string Tag(bool all)

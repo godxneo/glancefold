@@ -1,0 +1,303 @@
+﻿Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS existing user starts with cards and no bookmarks
+PASS star persists current folder
+PASS aggregate view cannot be bookmarked
+PASS bookmark nested folder via keyboard
+PASS duplicate leaf names distinguished
+PASS reuse already open subfolder
+PASS bookmark returns to original root without duplicate tabs
+PASS bookmark root navigation can go back
+PASS closing a tab preserves its bookmarks
+PASS reopen closed folder from visible bookmark
+PASS unpin leaves tab and disk intact
+PASS natural sort at 101
+PASS cards to details preserves anchor, selection and search
+PASS one item per row and full row hit testing
+PASS list uses only small visible previews and neighbors
+PASS return to sharp cards at item 101
+PASS rapid swaps keep selection visible and original card size
+PASS Enter first reveals offscreen list selection
+PASS last list item accessible
+PASS column first direction 0
+PASS column reverse 0
+PASS column first direction 1
+PASS column reverse 1
+PASS column first direction 2
+PASS column reverse 2
+PASS column first direction 3
+PASS column reverse 3
+PASS extension in type column
+PASS long list filename expands its own row
+PASS restore per-tab order and arrow
+PASS close all without losing pins
+PASS restart with only bookmarks and remember details
+PASS restore bookmarked directory after restart
+PASS rename updates saved bookmark
+PASS repeated bookmark clicks never duplicate tabs
+PASS narrow details in zh
+PASS narrow details in en
+PASS narrow details in ja
+PASS narrow details in zh-TW
+PASS narrow details in ko
+PASS narrow details in es
+PASS narrow details in de
+PASS narrow details in fr
+PASS narrow details in pt
+PASS narrow details in ru
+PASS overflow bookmarks and case-insensitive deduplication
+PASS offline bookmark preserved
+PASS offline bookmark can reconnect
+TOTAL PASS 48
+Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS startup opt-in only
+PASS startup exact quoted Unicode path
+PASS startup idempotent
+PASS read back and disable startup
+PASS leave old copy intact unless opted in
+PASS explicitly retarget to current path
+PASS never delete an entry changed externally
+PASS protect an unrelated entry
+PASS read denied is recoverable
+PASS write denied is recoverable
+PASS length limit including quotes
+PASS settings layout and legacy format zh
+PASS change cooldown without resetting cache
+PASS settings layout and legacy format en
+PASS settings layout and legacy format ja
+PASS settings layout and legacy format zh-TW
+PASS settings layout and legacy format ko
+PASS settings layout and legacy format es
+PASS settings layout and legacy format de
+PASS settings layout and legacy format fr
+PASS settings layout and legacy format pt
+PASS settings layout and legacy format ru
+PASS cancel does not register startup
+PASS settings OK writes exactly once
+PASS Office documents, empty and shortcut folders use fallback
+PASS folder icon and uncropped edges scale 1 size 0
+PASS folder icon and uncropped edges scale 1 size 1
+PASS folder icon and uncropped edges scale 1 size 2
+PASS folder icon and uncropped edges scale 1 size 3
+PASS folder icon and uncropped edges scale 1 size 4
+PASS folder icon and uncropped edges scale 1.25 size 0
+PASS folder icon and uncropped edges scale 1.25 size 1
+PASS folder icon and uncropped edges scale 1.25 size 2
+PASS folder icon and uncropped edges scale 1.25 size 3
+PASS folder icon and uncropped edges scale 1.25 size 4
+PASS folder icon and uncropped edges scale 1.5 size 0
+PASS folder icon and uncropped edges scale 1.5 size 1
+PASS folder icon and uncropped edges scale 1.5 size 2
+PASS folder icon and uncropped edges scale 1.5 size 3
+PASS folder icon and uncropped edges scale 1.5 size 4
+PASS folder icon and uncropped edges scale 2 size 0
+PASS folder icon and uncropped edges scale 2 size 1
+PASS folder icon and uncropped edges scale 2 size 2
+PASS folder icon and uncropped edges scale 2 size 3
+PASS folder icon and uncropped edges scale 2 size 4
+PASS 10 languages in management UI
+PASS safe defaults
+PASS settings persisted
+PASS invalid settings fallback
+PASS one pending request per path
+PASS immediate retry on failure
+PASS cooldown and independent paths
+PASS preview preserves aspect
+PASS preview releases file handle
+PASS in-memory file drop and move marker
+PASS copy marker
+PASS ignore same-folder move
+PASS same-folder copy never overwrites
+PASS deduplicate nested source
+PASS reject recursive move
+PASS invalid names rejected
+PASS create and rename folder
+PASS rename never replaces another file
+PASS cancel before submission
+PASS Shell STA copy verified byte by byte
+PASS Shell progress callback
+PASS skip conflict
+PASS keep both creates another file
+PASS Shell STA move
+PASS permanent deletion veto
+PASS accept a recycle proposal
+PASS case-only folder rename
+PASS action bar fits five actions
+PASS single selects
+PASS double and five rapid clicks only launch once
+PASS quick mode independent file, double suppressed
+PASS still blocked during cooldown
+PASS cancel click on a different card
+PASS zoom cancels a pending gesture
+PASS Ctrl multiselect
+PASS Shift range
+PASS select all
+PASS marquee selects without launching
+PASS quick-mode folder consumes the second click
+PASS back after quick entry
+PASS keyboard and pointer share the same gate
+PASS autorepeat Enter ignored
+PASS actions fit a compact Chinese window
+PASS tab switch drops old selection
+TOTAL PASS 89
+Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS startup and folders-first listing
+PASS offline entry kept at startup
+PASS literal ampersand
+PASS offline is distinct from empty
+PASS retry after path restored
+PASS second tab displays real blue thumbnail
+PASS language switch preserves thumbnail
+PASS 20 repeated switches
+PASS search and count
+PASS independent query/sort
+PASS escape clears filter
+PASS All shows origin and deduplicates paths
+PASS classic click selects without opening
+PASS card pointer enters folder
+PASS two tabs at same path
+PASS duplicate paths have independent controls
+PASS close correct tab; other list remains
+PASS parent history
+PASS no stale refresh after close
+PASS reopen shows added file
+PASS rapid reload in All
+PASS tab scroll upper bound
+PASS tab scroll lower bound
+PASS main layout zh 
+PASS dialog buttons zh
+PASS main layout en 
+PASS dialog buttons en
+PASS main layout ja 
+PASS dialog buttons ja
+PASS main layout zh-TW 
+PASS dialog buttons zh-TW
+PASS main layout ko 
+PASS dialog buttons ko
+PASS main layout es 
+PASS dialog buttons es
+PASS main layout de 
+PASS dialog buttons de
+PASS main layout fr 
+PASS dialog buttons fr
+PASS main layout pt 
+PASS dialog buttons pt
+PASS main layout ru 
+PASS dialog buttons ru
+PASS many tabs reveal latest
+PASS shrinking tab list resets offset
+PASS last close clears grid and cache
+PASS 250 photos, visible only 1
+PASS bounded cache and final item
+PASS releases all thumbnails 1
+PASS 250 photos, visible only 2
+PASS releases all thumbnails 2
+PASS 250 photos, visible only 3
+PASS releases all thumbnails 3
+PASS 250 photos, visible only 4
+PASS releases all thumbnails 4
+PASS 250 photos, visible only 5
+PASS releases all thumbnails 5
+PASS 250 photos, visible only 6
+PASS releases all thumbnails 6
+PASS 250 photos, visible only 7
+PASS releases all thumbnails 7
+PASS 250 photos, visible only 8
+PASS releases all thumbnails 8
+PASS 250 photos, visible only 9
+PASS releases all thumbnails 9
+PASS 250 photos, visible only 10
+PASS releases all thumbnails 10
+PASS argument does not replace saved folders
+PASS closing temporary tab preserves settings
+PASS named cover with 511 pictures
+PASS hidden cover ignored, count agrees
+PASS 10,002 files counted fully (1 MiB)
+PASS size and count order
+PASS partial values last in either direction
+PASS unavailable is incomplete
+PASS statistics honor cancellation
+PASS launch confirmation categories
+TOTAL PASS 77
+Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS first row offset survives back
+PASS resize with previous row visible 0
+PASS back with previous row visible 0
+PASS resize with previous row visible 1
+PASS back with previous row visible 1
+PASS resize with previous row visible 20
+PASS back with previous row visible 20
+PASS resize with previous row visible 60
+PASS back with previous row visible 60
+PASS resize with previous row visible 110
+PASS back with previous row visible 110
+PASS F5 preserves visible row and offset
+PASS F5 tracks file name when earlier entries appear
+PASS switch via single image
+PASS nested back first
+PASS nested back restores All, query, count and position
+PASS All navigation preserves owner's independent search and position
+PASS switch away during async refresh
+PASS two fast zoom steps preserve initial target
+PASS manual scroll ends a zoom sequence
+TOTAL PASS 20
+Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS full names at scale 1 size 0 (max 23 lines)
+PASS full names at scale 1 size 1 (max 18 lines)
+PASS full names at scale 1 size 2 (max 15 lines)
+PASS full names at scale 1 size 3 (max 13 lines)
+PASS full names at scale 1 size 4 (max 11 lines)
+PASS full names at scale 1.25 size 0 (max 22 lines)
+PASS full names at scale 1.25 size 1 (max 17 lines)
+PASS full names at scale 1.25 size 2 (max 14 lines)
+PASS full names at scale 1.25 size 3 (max 13 lines)
+PASS full names at scale 1.25 size 4 (max 10 lines)
+PASS full names at scale 1.5 size 0 (max 22 lines)
+PASS full names at scale 1.5 size 1 (max 17 lines)
+PASS full names at scale 1.5 size 2 (max 14 lines)
+PASS full names at scale 1.5 size 3 (max 13 lines)
+PASS full names at scale 1.5 size 4 (max 11 lines)
+PASS full names at scale 2 size 0 (max 23 lines)
+PASS full names at scale 2 size 1 (max 18 lines)
+PASS full names at scale 2 size 2 (max 15 lines)
+PASS full names at scale 2 size 3 (max 13 lines)
+PASS full names at scale 2 size 4 (max 11 lines)
+PASS last row and hit testing size 0
+PASS last row and hit testing size 1
+PASS last row and hit testing size 2
+PASS last row and hit testing size 3
+PASS last row and hit testing size 4
+PASS wheel never skips the visible text in a short window
+PASS Enter first aligns a clipped tall card
+PASS Enter can open a card taller than the viewport
+PASS mixed-height rows preserve card 101 through rapid zoom
+PASS mixed-height rows restore position after resize
+PASS mixed-height rows retain position via a single image
+PASS offscreen selection scrolls before opening
+PASS second Enter opens only the selected item
+PASS less than half-visible selection does not open
+PASS second Enter after revealing clipped card
+PASS 171 photos at native target resolution, size 3
+PASS 171 photos at native target resolution, size 4
+PASS End reaches the final variable row
+PASS header fits 6 widths x 11 language choices at 1
+PASS header fits 6 widths x 11 language choices at 1.25
+PASS header fits 6 widths x 11 language choices at 1.5
+PASS hidden items off
+PASS hidden toggle and exclusions
+PASS settings reread
+PASS add and save folders
+PASS Ctrl+L
+PASS Esc address
+PASS jump to address
+PASS back to root
+PASS forward to address
+PASS filter shows a clear button
+PASS query after returning
+PASS Back clears search
+PASS forward to previous result
+PASS All reopens latest result across tabs
+PASS search includes numbered names
+PASS one-click clear restores the full list
+PASS follow system language
+PASS drive roots round trip without scanning
+TOTAL PASS 59

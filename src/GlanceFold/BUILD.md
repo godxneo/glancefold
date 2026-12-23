@@ -1,29 +1,33 @@
-﻿# GlanceFold 1.7.0
+﻿# GlanceFold 1.10.0
 
-本项目由用户提供的 1.6.0 .NET 程序恢复并修订。保留十种语言、Windows Shell 缩略图接口、原有配置路径及 .NET Framework 4.8 运行目标。使用 C# 10 和 WinForms，不依赖 NuGet 包。程序不会将图库内容写入设置目录。
+使用 Windows、.NET Framework 4.8 和 Visual Studio 2022 的 Roslyn C# 编译器。无需下载 NuGet 包。
 
-## 本地构建
+- 在源码目录用 PowerShell 运行 `./build.ps1`。如果无法自动定位编译器，可用 `-Compiler` 指定 MSBuild 下 Roslyn 目录中的 csc.exe。编译时将警告作为错误处理。
+- `./build.ps1 -Test` 依次运行书签与详细列表、文件管理、基础、导航、界面和文件名排版回归。测试在临时目录生成样例文件和独立配置，窗口采用离屏控件。测试程序和界面截图位于 `build/Checks`。
+- 交付时用 `build/GlanceFold` 中的程序、配置文件、README.txt 和 LICENSE.txt。源码归档排除 `build` 目录。
 
-在 Windows 上使用 Visual Studio 2022 或对应 Build Tools 的 Roslyn 编译器。在解压出的 Source 目录用 PowerShell 运行以下命令。
+## 卡片和搜索
 
-```powershell
-.\build.ps1
-.\build.ps1 -Test
-```
+- `CardCaptions.cs` 使用相同的字体、像素尺寸和格式参数测量与绘制每一行。长名称按字符边界和常用分隔符换行，代码会尽量保留编号与扩展名。目录条目可回收时，其排版缓存也可回收。
+- `GalleryGrid.cs` 为每排保留足够的标题高度。文件类型和大小使用独立区域。鼠标命中、键盘导航、缩放、滚动和可见封面预取共用同一张行起点表。
+- `tests/CaptionTests.cs` 在五档卡片大小与 100%、125%、150%、200% 模拟缩放下核对文件名、行高和信息区，覆盖无空格长名称、混合文字、组合字符、可变行高以及 171 张图片的滚动加载。
+- `MainForm.cs` 与 `HeaderControls.cs` 负责顶栏、路径导航和文本筛选。继续使用原有设置路径。
 
-脚本通过 vswhere 定位 Roslyn。若机器没有 vswhere，可通过 -Compiler 参数指定 VS 2022 的 MSBuild\Current\Bin\Roslyn\csc.exe。运行目录的上级会生成 GlanceFold 和 Checks 两个独立目录，仅 GlanceFold 中的主程序和同名配置用于分发。分发时附本目录 README.txt。请在单独的工作目录构建，以免覆盖之前的构建产物。
+## 文件管理
 
-## 维护位置
+- Selection.cs 维护多选、框选、双击与拖动。Interaction.cs 统一处理键盘、打开请求和提示。Preferences.cs 包含新增文案和设置窗口，设置保存在 options.txt。
+- FileActions.cs 路由剪贴板、拖放及目录刷新。FileJobs.cs 在 STA 线程上调用 Windows IFileOperation，回收请求配合 PreDeleteItem 检查。不提供永久删除。参考[操作标志](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifileoperation-setoperationflags)和[删除前回调](https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ifileoperationprogresssink-predeleteitem)。
+- ManagerTests.cs 只创建合成样本，在内存中检查剪贴板文件列表，用可控替身记录启动次数。真实复制移动在测试目录中完成。自动回归仅模拟删除回调，不要求用户清空回收站。
 
-- Program.cs 负责程序入口、路径、兼容设置、独立标签状态和文件数据。
-- MainForm.cs 负责标签生命周期、扫描任务取消与提交校验、搜索排序、右键菜单和快捷键。
-- Scanner.cs 负责列表、命名封面、完整递归统计与图像解码。对未成功读取的目录给出不完整标志。
-- GalleryGrid.cs 负责可视区域绘制、鼠标键盘交互和有界缩略图缓存。
-- Tabs.cs 负责标签命中、滚动边界及管理窗口。Languages.cs 保存十种语言。ShellThumb.cs 负责本机 Shell 缩略图。
-- tests/GalleryTests.cs 直接引用新编译的 EXE，在真实 WinForms 消息循环内用离屏控件和独立的 Settings 目录验证界面及扫描。测试不启动用户文件。
 
-## 验证记录
+## 书签和详细列表
 
-本机 Windows，.NET Framework 4.8 目标，测试使用合成图片和临时目录。详细结果见 TEST-RESULTS.txt。运行完整测试会在系统临时目录下创建随机命名的 fg17- 开头的测试目录，包含 10,002 个统计样本及合成图片。仅需要界面检查时可在首次构建测试程序后运行 Checks 目录中的 GalleryTests.exe --ui。仅运行扫描检查可使用 --scan。
+- Library.cs 提供书签命令、视图切换和用户偏好保存。书签与标签独立。FileActions.Redirect 处理成功重命名和移动的路径同步。
+- Details.cs 为 GalleryGrid 增加单列布局和四列表头。卡片与列表共享选择、键盘、拖放、预览、滚动锚点及图片异步加载逻辑。切换时使用新的缩略图尺寸和代次，避免复用低分辨率图片。
+- tests/LibraryTests.cs 使用独立临时目录和配置。覆盖十种语言的窄窗口、四列双向排序、离线书签恢复、101 项视图切换、重启、重名与长名称。测试明细见 tests/RESULTS.txt。
 
-使用不可用路径及恢复模拟外接盘断开和重连。十种语言均检查了本机系统缩放下的最小窗口。实物热插拔、不同网络盘、其他显示器缩放、系统文件关联、用户安装的第三方缩略图扩展未在本机逐个实测。
+## 图标和登录启动回归
+
+- CardIcon.cs 绘制无图片占位图标。Scanner.cs 对方形图片和指定封面使用等比例缩放。
+- StartupOption.cs 只在用户进入设置时读取当前用户的 GlanceFold 登录项。用户确认更改时才更新或移除对应值。沿用原 options.txt 七字段。限制含引号的启动命令长度并检查外部变更，参考 [Microsoft Run 文档](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys)。
+- tests/FeedbackTests.cs 由管理测试调用。登录项读写用内存替身。手动验收可在测试账户下开启、注销、重新登录，确认程序正常启动。取消勾选后再登录，确认未自动打开。

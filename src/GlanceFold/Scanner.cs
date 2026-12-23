@@ -32,9 +32,14 @@ internal static class Scanner
     public static bool IsFileError(Exception e) => e is IOException || e is UnauthorizedAccessException ||
         e is System.Security.SecurityException || e is ArgumentException || e is NotSupportedException;
 
+    // User toggle: show hidden items (Hidden/System attributes, dotfiles).
+    // $-prefixed system folders (e.g. $Recycle.Bin) stay hidden either way.
+    public static bool ShowHidden;
     static bool Visible(FileSystemInfo file)
     {
-        if (file.Name.StartsWith(".", StringComparison.Ordinal) || file.Name.StartsWith("$", StringComparison.Ordinal)) return false;
+        if (file.Name.StartsWith("$", StringComparison.Ordinal)) return false;
+        if (ShowHidden) return true;
+        if (file.Name.StartsWith(".", StringComparison.Ordinal)) return false;
         return (file.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0;
     }
     static bool CanDescend(FileSystemInfo file) => (file.Attributes & FileAttributes.ReparsePoint) == 0;
@@ -147,33 +152,45 @@ internal static class Scanner
         return best;
     }
 
-    public static Bitmap Thumbnail(Entry item)
+    public static Bitmap Thumbnail(Entry item, int tw = 262, int th = 148, bool details = false)
     {
         item.Lifetime.ThrowIfCancellationRequested();
         string picture = item.Folder ? FindCover(item.Path, item.Lifetime) : item.Kind == "图片" ? item.Path : null;
         item.Lifetime.ThrowIfCancellationRequested();
         if (picture != null)
         {
-            var bmp = Decode(picture);
+            var bmp = Decode(picture, tw, th, item.Folder,details);
             if (bmp != null) return bmp;
-            return ShellThumb.Get(picture, 262, 148);
+            return ShellThumb.Get(picture, tw, th);
         }
-        return item.Folder ? null : ShellThumb.Get(item.Path, 262, 148);
+        return item.Folder ? null : ShellThumb.Get(item.Path, tw, th);
     }
 
-    static Bitmap Decode(string path)
+    static Bitmap Decode(string path, int tw, int th, bool folder,bool details)
     {
         Bitmap result = null;
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var source = Image.FromStream(stream, false, false);
-            double scale = Math.Max(262.0 / source.Width, 148.0 / source.Height);
-            int w = Math.Max(1, (int)(262 / scale)), h = Math.Max(1, (int)(148 / scale));
-            result = new Bitmap(262, 148);
+            // Keep all edges of custom artwork and square logos. Normal photos still fill the card.
+            bool named=folder && Priority.Contains(Path.GetFileNameWithoutExtension(path),Paths.Compare);
+            bool square=Math.Abs(source.Width-source.Height)<=Math.Max(source.Width,source.Height)*0.10;
+            bool preserve=details || named || square;
+            if(preserve)
+            {
+                double fit=Math.Min((double)tw/source.Width,(double)th/source.Height);
+                tw=Math.Max(1,(int)Math.Round(source.Width*fit));
+                th=Math.Max(1,(int)Math.Round(source.Height*fit));
+            }
+            double scale = Math.Max((double)tw / source.Width, (double)th / source.Height);
+            int w = Math.Max(1, (int)(tw / scale)), h = Math.Max(1, (int)(th / scale));
+            result = new Bitmap(tw, th);
             using var g = Graphics.FromImage(result);
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.DrawImage(source, new Rectangle(0, 0, 262, 148), new Rectangle((source.Width - w) / 2, (source.Height - h) / 2, w, h), GraphicsUnit.Pixel);
+            g.DrawImage(source, new Rectangle(0, 0, tw, th), preserve
+                ? new Rectangle(0,0,source.Width,source.Height)
+                : new Rectangle((source.Width - w) / 2, (source.Height - h) / 2, w, h), GraphicsUnit.Pixel);
             return result;
         }
         catch (Exception)

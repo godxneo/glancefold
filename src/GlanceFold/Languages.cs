@@ -59,11 +59,11 @@ internal static class L10n
 		},
 		{
 			"BackgroundNote",
-			new string[10] { "点击文件夹进入，点文件打开 · 正在后台计算大小和加载封面…", "Click a folder to enter, a file to open · loading sizes and covers…", "フォルダをクリックで移動、ファイルで開く · サイズと表紙を読み込み中…", "點擊資料夾進入，點檔案開啟 · 正在背景計算大小和載入封面…", "폴더를 클릭해 이동, 파일을 클릭해 열기 · 크기와 표지 불러오는 중…", "Haz clic en una carpeta para entrar, en un archivo para abrirlo · cargando tamaños y portadas…", "Ordner anklicken zum Öffnen, Datei zum Starten · Größen und Cover werden geladen…", "Cliquez sur un dossier pour y entrer, sur un fichier pour l'ouvrir · chargement des tailles et couvertures…", "Clique numa pasta para entrar, num arquivo para abrir · carregando tamanhos e capas…", "Щёлкните папку, чтобы войти, файл — чтобы открыть · загрузка размеров и обложек…" }
+            new string[10] { "正在加载…", "Loading…", "読み込み中…", "正在載入…", "읽는 중…", "Cargando…", "Laden…", "Chargement…", "Carregando…", "Загрузка…" }
 		},
 		{
 			"Status",
-			new string[10] { "共 {0} 项 · 点击文件夹进入，点文件打开 · 右键有更多操作", "{0} items · Click a folder to enter, a file to open · Right-click for more", "{0} 件 · フォルダをクリックで移動、ファイルで開く · 右クリックでその他", "共 {0} 項 · 點擊資料夾進入，點檔案開啟 · 右鍵有更多操作", "{0}개 항목 · 폴더를 클릭해 이동, 파일을 클릭해 열기 · 우클릭으로 더보기", "{0} elementos · Haz clic en una carpeta para entrar, en un archivo para abrirlo · Clic derecho para más", "{0} Elemente · Ordner anklicken zum Öffnen, Datei zum Starten · Rechtsklick für mehr", "{0} éléments · Cliquez sur un dossier pour y entrer, sur un fichier pour l'ouvrir · Clic droit pour plus", "{0} itens · Clique numa pasta para entrar, num arquivo para abrir · Clique com o botão direito para mais", "Элементов: {0} · Щёлкните папку, чтобы войти, файл — чтобы открыть · Правая кнопка — ещё" }
+            new string[10] { "共 {0} 项", "{0} items", "{0} 件", "共 {0} 項", "{0}개 항목", "{0} elementos", "{0} Elemente", "{0} éléments", "{0} itens", "{0} элементов" }
 		},
 		{
 			"PromptPick",
@@ -288,15 +288,71 @@ internal static class L10n
 		return value[num];
 	}
 
+    public static bool FollowSystem;
+    public static string SystemLang
+    {
+        get
+        {
+            var ui = CultureInfo.CurrentUICulture;
+            var code = ui.TwoLetterISOLanguageName;
+            if (new[]{"zh-TW","zh-HK","zh-MO","zh-Hant"}.Any(x => ui.Name.StartsWith(x, StringComparison.OrdinalIgnoreCase)))
+                code = "zh-TW";
+            return Codes.Contains(code) ? code : "en";
+        }
+    }
+
     public static void Load(string saved)
     {
-        if (Array.IndexOf(Codes, saved) >= 0) { Lang = saved; return; }
-        var ui = CultureInfo.CurrentUICulture;
-        var code = ui.TwoLetterISOLanguageName;
-        if (new[]{"zh-TW","zh-HK","zh-MO","zh-Hant"}.Any(x => ui.Name.StartsWith(x, StringComparison.OrdinalIgnoreCase)))
-            code = "zh-TW";
-        Lang = Codes.Contains(code) ? code : "en";
+        FollowSystem = Array.IndexOf(Codes, saved) < 0;
+        Lang = FollowSystem ? SystemLang : saved;
     }
+
+    private static readonly Dictionary<string, string[]> CardSizes = new Dictionary<string, string[]>
+		{
+			{
+				"zh",
+				new string[5] { "特小", "小", "中", "大", "特大" }
+			},
+			{
+				"en",
+				new string[5] { "Extra small", "Small", "Medium", "Large", "Extra large" }
+			},
+			{
+				"ja",
+				new string[5] { "特小", "小", "中", "大", "特大" }
+			},
+			{
+				"zh-TW",
+				new string[5] { "特小", "小", "中", "大", "特大" }
+			},
+			{
+				"ko",
+				new string[5] { "아주 작게", "작게", "보통", "크게", "아주 크게" }
+			},
+			{
+				"es",
+				new string[5] { "Muy pequeño", "Pequeño", "Mediano", "Grande", "Muy grande" }
+			},
+			{
+				"de",
+				new string[5] { "Sehr klein", "Klein", "Mittel", "Groß", "Sehr groß" }
+			},
+			{
+				"fr",
+				new string[5] { "Très petit", "Petit", "Moyen", "Grand", "Très grand" }
+			},
+			{
+				"pt",
+				new string[5] { "Muito pequeno", "Pequeno", "Médio", "Grande", "Muito grande" }
+			},
+			{
+				"ru",
+				new string[5] { "Очень мелкий", "Мелкий", "Средний", "Крупный", "Очень крупный" }
+			}
+		};
+
+    public static object[] CardSizeOptions =>
+        (CardSizes.TryGetValue(Lang, out var choices) ? choices : CardSizes["en"]).Cast<object>().ToArray();
 
     static L10n()
     {
@@ -307,6 +363,14 @@ internal static class L10n
         T["Matches"] = new[] { "匹配 {0} 项，共 {1} 项", "{0} of {1} items", "{1} 件中 {0} 件", "符合 {0} 項，共 {1} 項", "전체 {1}개 중 {0}개", "{0} de {1} elementos", "{0} von {1} Elementen", "{0} sur {1} éléments", "{0} de {1} itens", "Найдено {0} из {1}" };
         T["Empty"] = new[] { "这里还没有可显示的内容", "Nothing to display", "表示する項目がありません", "沒有可顯示的內容", "표시할 항목 없음", "Nada que mostrar", "Keine Einträge", "Aucun élément", "Nenhum item", "Нет элементов" };
         T["NoMatch"] = new[] { "未找到匹配项，按 Esc 清空搜索", "No matches · Esc to clear", "一致なし · Esc で解除", "無符合項目，按 Esc 清除搜尋", "일치 항목 없음 · Esc 지우기", "Sin resultados · Esc para borrar", "Keine Treffer · Esc zum Löschen", "Aucun résultat · Échap pour effacer", "Sem resultados · Esc para limpar", "Нет совпадений · Esc для сброса" };
+        T["ClearSearch"] = new[] { "清空搜索", "Clear search", "検索をクリア", "清除搜尋", "검색 지우기", "Borrar búsqueda", "Suche löschen", "Effacer la recherche", "Limpar pesquisa", "Очистить поиск" };
+        T["SearchHint"] = new string[10] { "搜索文件夹和文件", "Search folders and files", "フォルダとファイルを検索", "搜尋資料夾和檔案", "폴더와 파일 검색", "Buscar carpetas y archivos", "Ordner und Dateien suchen", "Rechercher dossiers et fichiers", "Pesquisar pastas e arquivos", "Поиск папок и файлов" };
+        T["Address"] = new[]{"地址","Address","アドレス","位址","주소","Dirección","Adresse","Adresse","Endereço","Адрес"};
+        T["Language"] = new string[10] { "语言", "Language", "言語", "語言", "언어", "Idioma", "Sprache", "Langue", "Idioma", "Язык" };
+        T["SystemDefault"] = new string[10] { "系统默认", "System default", "システム既定", "系統預設", "시스템 기본값", "Predeterminado del sistema", "Systemstandard", "Par défaut du système", "Padrão do sistema", "По умолчанию" };
+        T["Forward"] = new string[10] { "前进", "Forward", "進む", "前進", "앞으로", "Adelante", "Vorwärts", "Suivant", "Avançar", "Вперёд" };
+        T["ShowHidden"] = new string[10] { "显示隐藏项", "Hidden items", "隠し項目", "顯示隱藏項目", "숨긴 항목", "Elementos ocultos", "Ausgeblendete Elemente", "Éléments masqués", "Itens ocultos", "Скрытые элементы" };
+        T["ViewSize"] = new string[10] { "视图大小", "View size", "表示サイズ", "檢視大小", "보기 크기", "Tamaño de vista", "Ansichtsgröße", "Taille d'affichage", "Tamanho da vista", "Размер вида" };
         T["Temp"] = new[] { "临时", "Temporary", "一時", "暫時", "임시", "Temporal", "Temporär", "Temporaire", "Temporário", "Временно" };
     }
 }

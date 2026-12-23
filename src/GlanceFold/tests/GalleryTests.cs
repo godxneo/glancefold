@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using GlanceFold;
 using Tab = GlanceFold.Tab;
 
-internal static class GalleryTests
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")] internal static partial class GalleryTests
 {
     static int passed;
     static string temp, testOutputs;
@@ -119,9 +119,9 @@ internal static class GalleryTests
         f.Switch(tb);
         Until(() => Blue(f), "B image");
         Check(Blue(f), "second tab displays real blue thumbnail");
-        f.Language.SelectedIndex = 1; Pump();
+        f.Language.SelectedIndex = Array.IndexOf(L10n.Codes,"en") + 1; Pump();
         Check(Blue(f) && settings.Language == "en", "language switch preserves thumbnail");
-        f.Language.SelectedIndex = 0;
+        f.Language.SelectedIndex = 1;
         for (int i = 0; i < 20; ++i) { f.Switch(ta); f.Switch(tb); }
         Check(Blue(f), "20 repeated switches");
         f.Switch(ta);
@@ -136,6 +136,9 @@ internal static class GalleryTests
         Check(f.Grid.Items.Count == 4 && f.Grid.Items.All(i => i.Tag(true).Contains(Paths.Leaf(i.Owner.Origin))), "All shows origin and deduplicates paths");
         f.Switch(ta); f.Sort.SelectedIndex = 0;
         var rect=(Rectangle)typeof(GalleryGrid).GetMethod("Cell",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(f.Grid,new object[]{0});
+        Pointer(f.Grid, "OnMouseDown", rect.X+12, rect.Y+12);
+        Pointer(f.Grid, "OnMouseUp", rect.X+12, rect.Y+12);
+        Check(f.Active==ta && ta.Current==a && f.Grid.SelectedCount==1,"classic click selects without opening");
         Pointer(f.Grid, "OnMouseDown", rect.X+12, rect.Y+12);
         Pointer(f.Grid, "OnMouseUp", rect.X+12, rect.Y+12);
         WaitFor(f);
@@ -169,8 +172,8 @@ internal static class GalleryTests
         Snapshot(f, "small");
         for (int i = 0; i < 10; ++i)
         {
-            f.Language.SelectedIndex = i; Pump(40);
-            var clips = Desc(f).Where(c => c is Button || c is ComboBox || c is TextBox).Where(c=> !Inside(f,c)).Select(c=> c.Name + c.Text + c.Bounds).ToArray();
+            f.Language.SelectedIndex = i+1; Pump(40);
+            var clips = Desc(f).Where(c => c is Button || c is ComboBox || c is TextBox).Where(c=>c.Visible && !Inside(f,c)).Select(c=> c.Name + c.Text + c.Bounds).ToArray();
             Check(clips.Length == 0 && f.Grid.Height > 0, "main layout " + L10n.Codes[i] + " " + string.Join(" ",clips));
             using var dlg = new ManageFoldersDialog(new[]{ a,b });
             dlg.TopLevel = false;
@@ -179,7 +182,7 @@ internal static class GalleryTests
             var buttons = Desc(dlg).OfType<Button>().ToArray();
             Check(buttons.Length == 5 && buttons.All(c => Inside(dlg,c)), "dialog buttons " + L10n.Codes[i]);
         }
-        f.Language.SelectedIndex = 0;
+        f.Language.SelectedIndex = 1;
         var many = Enumerable.Range(0,30).Select(n=>new Tab(Path.Combine(temp, "page"+n))).ToList();
         f.Strip.Bind(many, many.Last(),0,true);
         Check(f.Strip.Offset > 0 && f.Strip.MaxOffset >= f.Strip.Offset,"many tabs reveal latest");
@@ -196,13 +199,13 @@ internal static class GalleryTests
         {
             f.AddPaths(new[]{ bulk }); WaitFor(f);
             Until(()=>f.Grid.Cached > 0 && f.Grid.Running == 0, "visible thumbnails");
-            Check(f.Grid.Items.Count == 250 && f.Grid.Controls.Count == 1 && f.Grid.Cached < GalleryGrid.CacheLimit, "250 photos, visible only " + (i+1));
+            Check(f.Grid.Items.Count == 250 && f.Grid.Controls.Count == 1 && f.Grid.Cached < f.Grid.CacheLimit, "250 photos, visible only " + (i+1));
             if (i == 0)
             {
                 for (int n = 0; n < 66; ++n) { f.Render(n * UI.Px(258) * 2); Pump(34); }
                 f.Render(int.MaxValue); Pump(180);
                 Until(()=>f.Grid.Running == 0,"end of scroll");
-                Check(f.Grid.Cached <= GalleryGrid.CacheLimit && f.Grid.Picture(f.Grid.Items.Last()) != null,"bounded cache and final item");
+                Check(f.Grid.Cached <= f.Grid.CacheLimit && f.Grid.Picture(f.Grid.Items.Last()) != null,"bounded cache and final item");
             }
             f.CloseTab(f.Active);
             Check(f.Grid.Cached == 0 && f.Grid.Items.Count == 0, "releases all thumbnails " + (i+1));
@@ -269,14 +272,14 @@ internal static class GalleryTests
                 Exception error = null;
                 dispatcher.BeginInvoke(new Action(() =>
                 {
-                    try { UIRegression(); }
+                    try { if(args.Contains("--library")) LibraryTests(); else if (args.Contains("--manager")) ManagerTests(); else if (args.Contains("--features")) FeatureTests(); else if (args.Contains("--navigation")) NavigationRegression(); else UIRegression(); }
                     catch (Exception e) { error = e; }
                     finally { Application.ExitThread(); }
                 }));
                 Application.Run();
                 if (error != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
             }
-            if (!args.Contains("--ui")) ScanRegression();
+            if (!args.Contains("--library") && !args.Contains("--ui") && !args.Contains("--navigation") && !args.Contains("--features") && !args.Contains("--manager")) ScanRegression();
             Console.WriteLine("TOTAL PASS " + passed);
             return 0;
         }

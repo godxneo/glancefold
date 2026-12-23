@@ -89,6 +89,7 @@ internal sealed class TabStrip : Control
     }
     protected override void OnResize(EventArgs e) { base.OnResize(e); Fit(true); }
     protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); ScrollBy(-Math.Sign(e.Delta) * UI.Px(80)); }
+    internal Tab Target(int x,int y)=>Hit(PointToClient(new Point(x,y)))?.Tab;
     Cell Hit(Point p) => p.X < Start || p.X >= Start + Span ? null :
         cells.FirstOrDefault(c => c.Bounds.Contains(p.X - Start + offset, p.Y));
     protected override void OnMouseMove(MouseEventArgs e)
