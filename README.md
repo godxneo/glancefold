@@ -144,6 +144,20 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 230KB，不用安装�
 不联网），把任意文件夹——甚至整个硬盘——显示成封面卡片墙。选多个文件夹时
 每个文件夹一个标签页，游戏、视频、项目各看各的，不会混在一起。
 
+## 用封面浏览本地文件夹
+
+在游戏、电影、相册和设计项目之间切换。双击打开文件夹，选中照片后按空格预览，用左右方向键翻图。
+
+![GlanceFold 切换收藏标签并预览照片](assets/glancefold/zh/demo.gif)
+
+| 游戏收藏库 | 电影海报墙 |
+| --- | --- |
+| ![游戏文件夹封面](assets/glancefold/zh/games.webp) | ![横版电影海报](assets/glancefold/zh/cinema.webp) |
+| **摄影相册** | **设计素材** |
+| ![旅行相册](assets/glancefold/zh/photos.webp) | ![设计项目封面](assets/glancefold/zh/design.webp) |
+
+*以上画面来自 GlanceFold 1.9.0。示例文件夹使用 AI 生成的封面和照片。*
+
 - 封面：子文件夹里放 `cover.jpg`（或 `poster.jpg` / `封面.jpg`）即为封面，
   没放自动用第一张图片；视频/PDF/程序用 Windows 缩略图
 - 文件管理：底部操作栏和右键菜单支持复制、剪切、粘贴、重命名、新建文件夹、
