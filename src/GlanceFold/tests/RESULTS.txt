@@ -1,4 +1,10 @@
-﻿Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
+GlanceFold v1.12.0 test record (2026-12-24)
+- net48 Roslyn compile warnings-as-errors: main + tests 0 warnings, exe 332,800 bytes (Linux compile check; WinForms not run on Linux)
+- User real-machine Windows test: MKV thumbnails upright, native right-click Open With works, first right-click faster after warmup, close-to-tray default confirmed
+- Self-audit fixes verified by code review: native delete recycle confirmation, busy right-click guard, refresh after shell commands, duplicate-launch wake
+
+Previous detailed results (v1.11.0):
+Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
 PASS ui prefs parse
 PASS column widths clamped
 PASS bad ui prefs fall back to defaults

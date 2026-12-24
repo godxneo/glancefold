@@ -1,6 +1,6 @@
 # GlanceFold 1.12.0 更新日志
 
-2026-12-24 发布。exe 332,800 字节（约 325KB），Windows zip 193,190 字节。
+2026-12-24 发布。exe 332,800 字节（约 325KB），Windows zip 193,313 字节。
 
 ## 新增
 
@@ -154,8 +154,8 @@ exe 322,048 字节；实机待确认纯黑背景与文字可读性。
 
 ## SHA-256（最终包）
 
-- Windows.zip `7f49a25a5b80faa4dcaaafeaae5231c4ac950fabdafcf38bfc20bb693b15b7a0`
-- Source.zip `b38c6a4b05139f41217492151868aa08de9476cc6dfcca276a9dacc7705b45fe`
+- Windows.zip `17e79bbef98eb4bebecc7c436e11f9e34b87a4d0109a498a3041e5816b7ad31c`
+- Source.zip `987ddfdb6916808d9856e3a0588a32af9ceffb4dbebb55bb73ebad45efadb201`
 
 # Changelog
 # GlanceFold 1.10.0 更新日志
