@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -48,13 +48,13 @@ internal sealed class CardCaptions : IDisposable
     readonly Dictionary<string,Size> regularParts=new(), compactParts=new();
     readonly ConditionalWeakTable<Entry,CardCaption>.CreateValueCallback measure;
 
-    internal CardCaptions(int size, int cardWidth)
+    internal CardCaptions(int size, int cardWidth, bool detailName=false)
     {
         Font Make(int px, FontStyle style) =>
             new Font("Microsoft YaHei UI",UI.Px(px),style,GraphicsUnit.Pixel);
-        regular=Make(new[]{12,13,14,17,19}[size],FontStyle.Bold);
+        regular=Make(new[]{12,13,14,17,19}[size],detailName?FontStyle.Regular:FontStyle.Bold);
         compact=Make(new[]{12,12,12,14,15}[size],FontStyle.Bold);
-        Detail=Make(new[]{11,11,12,14,15}[size],FontStyle.Regular);
+        Detail=Make(new[]{11,11,12,13,14}[size],FontStyle.Regular);
         int HeightOf(Font font) => Math.Max(font.Height,Measure("文件 Agjp",font).Height) + UI.Px(1);
         normalLine=HeightOf(regular);
         compactLine=HeightOf(compact);

@@ -10,18 +10,39 @@ namespace GlanceFold;
 
 internal static class BarArt
 {
-    public static readonly Color Line = Color.FromArgb(150,168,186);
+    public static readonly Color Line = Color.FromArgb(213,221,230);
     public static readonly Color Background = Color.FromArgb(236,241,246);
     public static readonly Color Hover = Color.FromArgb(247,250,253);
     public static readonly Color Hint = Color.FromArgb(97,117,141);
     public static int Edge => Math.Max(1,UI.Px(1));
-    public static void Face(Graphics g, Rectangle bounds, Color fill, bool focus = false)
+    // Paint the whole client rectangle first. A native button or combo may
+    // otherwise leave its square corners visible under the rounded surface.
+    public static void Round(Graphics g,Rectangle bounds,Color fill,int radius)
     {
-        if (bounds.Width < 4 || bounds.Height < 4) return;
-        using var outline = new SolidBrush(focus ? UI.Accent : Line);
-        using var surface = new SolidBrush(fill);
-        g.FillRectangle(outline,bounds);
-        g.FillRectangle(surface,Rectangle.Inflate(bounds,-Edge,-Edge));
+        int diameter=Math.Min(Math.Min(bounds.Width,bounds.Height),radius*2);
+        if(diameter<2)return;
+        using var p=new GraphicsPath();
+        int x=bounds.X,y=bounds.Y,right=bounds.Right-diameter,bottom=bounds.Bottom-diameter;
+        p.AddArc(x,y,diameter,diameter,180,90);
+        p.AddArc(right,y,diameter,diameter,270,90);
+        p.AddArc(right,bottom,diameter,diameter,0,90);
+        p.AddArc(x,bottom,diameter,diameter,90,90);
+        p.CloseFigure();
+        using var brush=new SolidBrush(fill);
+        g.FillPath(brush,p);
+    }
+    public static void Face(Graphics g,Rectangle bounds,Color fill,bool focus,Color outside)
+    {
+        if(bounds.Width<4||bounds.Height<4)return;
+        using var bg=new SolidBrush(outside);
+        g.FillRectangle(bg,bounds);
+        var state=g.Save();
+        g.SmoothingMode=SmoothingMode.AntiAlias;
+        g.PixelOffsetMode=PixelOffsetMode.Half;
+        int radius=UI.Px(6);
+        Round(g,bounds,focus?UI.Accent:Line,radius);
+        Round(g,Rectangle.Inflate(bounds,-Edge,-Edge),fill,radius-Edge);
+        g.Restore(state);
     }
     public static void Text(Graphics g, string text, Font font, Rectangle area, Color color, bool centered=false)
     {
@@ -44,11 +65,10 @@ internal static class BarArt
                 for(int i=0;i<10;i++)
                 {
                     double a=i*Math.PI/5-Math.PI/2;
-                    int r=i%2==0?10:5;
+                    float r=i%2==0?10f:3.82f;
                     points[i]=new PointF(r*(float)Math.Cos(a),r*(float)Math.Sin(a));
                 }
-                if(name=="pinned")g.FillPolygon(brush,points);
-                g.DrawPolygon(pen,points);
+                g.FillPolygon(brush,points);
                 break;
             case "settings":
                 for(int i=0;i<8;i++){g.DrawLine(pen,0,-7,0,-9);g.RotateTransform(45);}
@@ -84,18 +104,18 @@ internal sealed class BarButton : Button
         BackColor=Color.White; ForeColor=UI.Ink;
         Cursor=Cursors.Hand; DoubleBuffered=true;
     }
-    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
-    protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
+    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);if(!hover){hover=true;Invalidate();}}
+    protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);if(hover){hover=false;Invalidate();}}
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;
         var ink=Enabled ? UI.Ink : BarArt.Hint;
         var bg=hover&&Enabled ? BarArt.Hover : Color.White;
-        BarArt.Face(g,ClientRectangle,bg,Focused&&ShowFocusCues);
+        BarArt.Face(g,ClientRectangle,bg,Focused&&ShowFocusCues,Parent?.BackColor??Color.White);
         var area=Rectangle.Inflate(ClientRectangle,-UI.Px(3),0);
         if(Symbol.Length==0 && (Text=="★"||Text=="☆"))
         {
-            BarArt.Glyph(g,Text=="★"?"pinned":"star",ClientRectangle,Text=="★"?UI.Accent:ink);
+            BarArt.Glyph(g,Text=="★"?"pinned":"star",ClientRectangle,Text=="★"?Color.FromArgb(232,160,32):Color.FromArgb(182,192,204));
         }
         else if(Symbol.Length!=0)
         {
@@ -112,7 +132,7 @@ internal sealed class BarButton : Button
 
 // Keep the Windows list, keyboard navigation and accessibility, but render its
 // collapsed face with the same metrics as the other controls.
-internal sealed class BarCombo : ComboBox
+internal class BarCombo : ComboBox
 {
     internal BarCombo()
     {
@@ -123,6 +143,7 @@ internal sealed class BarCombo : ComboBox
         MaxDropDownItems=12;
         ForeColor=UI.Ink;
         BackColor=Color.White;
+        DoubleBuffered=true;
     }
     protected override void OnDrawItem(DrawItemEventArgs e)
     {
@@ -132,9 +153,9 @@ internal sealed class BarCombo : ComboBox
         BarArt.Text(e.Graphics,GetItemText(Items[e.Index]),Font,box,e.ForeColor);
     }
 
-    void Face(Graphics g)
+    protected virtual void Face(Graphics g)
     {
-        BarArt.Face(g,ClientRectangle,Color.White,Focused&&ShowFocusCues);
+        BarArt.Face(g,ClientRectangle,Color.White,Focused&&ShowFocusCues,Parent?.BackColor??Color.White);
         int arrow=UI.Px(26), pad=UI.Px(8);
         BarArt.Text(g,Text,Font,new Rectangle(pad,0,Width-pad-arrow,Height),UI.Ink);
         BarArt.Glyph(g,"down",new Rectangle(Width-arrow,0,arrow,Height),UI.Muted);
@@ -223,7 +244,7 @@ internal sealed class SearchField : Panel
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        BarArt.Face(e.Graphics,ClientRectangle,Color.White,Input.Focused);
+        BarArt.Face(e.Graphics,ClientRectangle,Color.White,Input.Focused,Parent?.BackColor??Color.White);
         BarArt.Glyph(e.Graphics,"search",new Rectangle(0,0,UI.Px(35),Height),UI.Accent);
     }
 }
@@ -271,7 +292,7 @@ internal sealed class BreadcrumbField : Panel
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;
-        BarArt.Face(g,ClientRectangle,Color.White,Input.Visible);
+        BarArt.Face(g,ClientRectangle,Color.White,Input.Visible,Parent?.BackColor??Color.White);
         links.Clear();
         if(Input.Visible) return;
         int x=UI.Px(10), end=Width-x, arrow=UI.Px(19);

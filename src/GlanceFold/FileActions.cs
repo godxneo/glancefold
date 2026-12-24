@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -126,6 +126,12 @@ internal sealed partial class MainForm
         }
         if(save)SaveTabs();
         RemapBookmarks(Map);
+        Aliases.Remap(Map);
+        Save("aliases.txt",()=>store.SaveAliases(Aliases));
+        Recent=Recent.Select(Map).ToList();
+        Save("recent.txt",()=>store.SaveRecent(Recent));
+        Colors.Remap(Map);
+        Save("tab-colors.txt",()=>store.SaveColors(Colors));
     }
     void RefreshPaths(IEnumerable<string> paths)
     {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
@@ -22,7 +22,7 @@ internal static class CardIcon
         return path;
     }
 
-    internal static void Draw(Graphics g,Rectangle r,Entry item)
+    internal static void Draw(Graphics g,Rectangle r,Entry item,bool clean=false)
     {
         var saved=g.Save();
         try
@@ -33,7 +33,7 @@ internal static class CardIcon
             using var background=new SolidBrush(Color.FromArgb(32,color));
             using var face=new SolidBrush(color);
             using var back=new SolidBrush(ControlPaintDark(color));
-            g.FillRectangle(background,r);
+            if(!clean)g.FillRectangle(background,r);
             g.SmoothingMode=SmoothingMode.AntiAlias;
             float s=Math.Min(r.Width/128f,r.Height/100f);
             g.TranslateTransform(r.Left+r.Width/2f,r.Top+r.Height/2f);
@@ -44,8 +44,11 @@ internal static class CardIcon
                 using var body=Rounded(-34,-20,68,45,8);
                 using var paper=Rounded(-29,-15,58,32,5);
                 using var flap=Rounded(-35,-11,70,37,8);
+                using(var sh=new SolidBrush(Color.FromArgb(40,20,35,55)))g.FillEllipse(sh,-30,24,60,8);
                 g.FillPath(back,tab);g.FillPath(back,body);
-                g.FillPath(Brushes.White,paper);g.FillPath(face,flap);
+                using(var paperBrush=new SolidBrush(Color.FromArgb(245,248,252)))g.FillPath(paperBrush,paper);
+                g.FillPath(face,flap);
+                using(var hi=new SolidBrush(Color.FromArgb(70,255,255,255)))g.FillPath(hi,Rounded(-35,-11,70,12,8));
             }
             else if(item.Kind=="视频")
             {

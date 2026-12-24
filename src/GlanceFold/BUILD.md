@@ -1,4 +1,4 @@
-﻿# GlanceFold 1.10.0
+# GlanceFold 1.12.0
 
 使用 Windows、.NET Framework 4.8 和 Visual Studio 2022 的 Roslyn C# 编译器。无需下载 NuGet 包。
 
@@ -31,3 +31,20 @@
 - CardIcon.cs 绘制无图片占位图标。Scanner.cs 对方形图片和指定封面使用等比例缩放。
 - StartupOption.cs 只在用户进入设置时读取当前用户的 GlanceFold 登录项。用户确认更改时才更新或移除对应值。沿用原 options.txt 七字段。限制含引号的启动命令长度并检查外部变更，参考 [Microsoft Run 文档](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys)。
 - tests/FeedbackTests.cs 由管理测试调用。登录项读写用内存替身。手动验收可在测试账户下开启、注销、重新登录，确认程序正常启动。取消勾选后再登录，确认未自动打开。
+
+## v1.11.0 界面偏好与标签颜色
+
+- `Appearance.cs` 保存 ui-prefs.txt（书签栏样式、紧凑行距、四列手动宽度）与 tab-colors.txt（路径到颜色），与 options.txt 七字段互不影响；坏记录单独跳过。
+- `Details.cs` 的列宽模型由表头、内容与拖动命中共用，自动名称宽取前 100 项第 85 百分位。
+- `tests/AppearanceTests.cs` 覆盖列宽模型、偏好与颜色存取；随 --library 运行。
+- 背景色实时预览：`Preferences.cs` 通过回调把候选色交给主窗口 `ApplyBackground(argb)` 重绘，不写盘；设置取消回放原色，确定才持久化。自定义色在系统选色器确认后预览（ColorDialog 无实时事件）。
+- 详细列表大/特大档缩略图 180×120 / 220×140、行高 132/152（紧凑 126/146）；名称列显示下限随名称起点抬高（大 302、特大 342 逻辑像素），窄窗优先保名称换行宽，手动/持久化列宽不变。
+- 书签拖动排序在 `Library.cs`：仅主书签栏、非 × 区、超过系统拖动阈值才开始，插入指示为 3px 强调色条，Esc/栏外松开取消，落点经 `CommitBookmarks` 写入 bookmarks.txt；溢出菜单、右键颜色、× 移除不变。
+
+## v1.12.0 托盘/快捷键/最近/别名
+
+- `Tray.cs`：关闭到托盘（默认关）、托盘菜单（打开/最近/退出）、隐藏暂停扫描与缩略图预取、全局快捷键注册（默认关，设置捕获任意组合，RegisterHotKey 失败即冲突提示并恢复旧注册）、WM_HOTKEY 显隐切换（忙碌/模态对话框时不隐藏）。
+- `Program.cs`：单实例守卫按 exe 路径区分，候选版可与已发布版并行对比；二次启动唤回窗口并传递文件夹参数。
+- `Appearance.cs`：ui-prefs v5（关闭行为/气泡提示/快捷键，旧文件默认退出+快捷键关）、AliasMap（aliases.txt）、RecentList（recent.txt，上限 15）、HotkeyName 校验/格式化。
+- `Scanner.cs`：FolderStatsCache 10 分钟缓存，详细列表先显示缓存大小、后台重算；部分统计显示 ~ 近似值。
+- 测试新增：偏好迁移/快捷键校验、别名/最近/大小缓存纯逻辑、设置默认关闭项。Windows 实机仍需验收托盘、快捷键冲突、捕获手感。

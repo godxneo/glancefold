@@ -2,7 +2,7 @@
 
 **Your folders, at a glance — browse Windows folders as a visual card wall, with browser-style tabs.**
 
-GlanceFold is a tiny, portable Windows app (a single ~230 KB executable, no
+GlanceFold is a tiny, portable Windows app (a single ~315 KB executable, no
 installer, no account, no network) that turns any folder — even a whole drive —
 into a wall of cover cards. Pick several folders and each one gets its own tab,
 so your games, videos and project folders stay separate instead of mixed
@@ -11,6 +11,23 @@ together. Since v1.9.0 you can also manage files right in the card view.
 > 中文说明见下方 · 日本語の説明は下にあります
 
 ![GlanceFold v1.11.0](docs/screenshot.png)
+
+## What's new in v1.12.0
+
+Optional minimize-to-tray on close (default: exit; enable in Settings),
+a custom global show/hide hotkey (off by default — set your own key),
+recent folders, tab aliases and cached folder sizes. Also fixes
+upside-down video/image thumbnails from v1.11.0, hover flicker and
+pure-black backgrounds not persisting. Thanks to cngcb （西风） for the
+tray suggestion.
+
+v1.12.0 新增可选的关闭最小化到托盘（默认退出，设置里开启）、自定义
+全局显隐快捷键（默认关闭，自己设键）、最近文件夹、标签别名和文件夹
+大小缓存；修复 v1.11.0 视频/图片封面倒置、悬停颤动和纯黑背景重启
+变灰。
+
+v1.11.0 added a bookmark bar with colours, type filter, session restore,
+compact/draggable detail columns and background colour customization.
 
 ## What's new in v1.10.0
 
@@ -140,7 +157,7 @@ Thank you!
 
 **把 Windows 文件夹变成封面卡片墙，像浏览器一样用标签页浏览，现在还能直接管理文件。**
 
-GlanceFold 是一个极小的绿色软件（单个 exe 约 230KB，不用安装、不用注册、
+GlanceFold 是一个极小的绿色软件（单个 exe 约 315KB，不用安装、不用注册、
 不联网），把任意文件夹——甚至整个硬盘——显示成封面卡片墙。选多个文件夹时
 每个文件夹一个标签页，游戏、视频、项目各看各的，不会混在一起。
 
@@ -194,7 +211,7 @@ GlanceFold 免费开源。如果它帮你把文件夹整理得更顺眼，
 **Windows のフォルダを表紙カードの壁として、ブラウザのようなタブで閲覧。カード表示のままファイル管理もできます。**
 
 GlanceFold は、インストール不要・登録不要・オフラインで動く
-小さな Windows アプリ（exe 約230KB）です。フォルダやドライブ全体を
+小さな Windows アプリ（exe 約315KB）です。フォルダやドライブ全体を
 表紙カードの壁として表示し、複数のフォルダはタブごとに独立して
 閲覧できます。
 

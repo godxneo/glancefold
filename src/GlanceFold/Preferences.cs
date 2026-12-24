@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -79,7 +79,48 @@ empty|请先复制或剪切文件|Copy or cut files first|ファイルをコピ�
 busy|正在处理，请稍候…|Working…|処理中…|處理中…|처리 중…|Procesando…|In Arbeit…|Traitement…|Processando…|Обработка…
 many|确定打开所选的 {0} 个文件？|Open {0} files?|{0} 件を開きますか？|開啟 {0} 個檔案？|{0}개 열기?|¿Abrir {0} archivos?|{0} Dateien öffnen?|Ouvrir {0} fichiers ?|Abrir {0} arquivos?|Открыть файлов: {0}?
 one|请只选一个文件夹进入|Choose one folder to enter|フォルダーを1つ選択|選擇一個資料夾|폴더 하나 선택|Elija una carpeta|Einen Ordner auswählen|Sélectionnez un dossier|Escolha uma pasta|Выберите одну папку
-image|图片无法预览|Preview unavailable|プレビュー不可|無法預覽|미리 보기 불가|Sin vista previa|Vorschau nicht verfügbar|Aperçu indisponible|Prévia indisponível|Нет предпросмотра".Split('\n'))
+barStyle|书签栏|Bookmark bar|ブックマークバー|書籤列|즐겨찾기 모음|Barra de marcadores|Lesezeichenleiste|Barre de favoris|Barra de favoritos|Панель закладок
+barOnly|仅显示书签|Bookmarks only|ブックマークのみ|僅顯示書籤|즐겨찾기만|Solo marcadores|Nur Lesezeichen|Favoris seuls|Somente favoritos|Только закладки
+barFramed|带框标题|Framed title|枠付きタイトル|帶框標題|테두리 제목|Título con marco|Titel mit Rahmen|Titre encadré|Título com moldura|Заголовок с рамкой
+barHidden|隐藏书签栏|Hide bookmark bar|バーを隠す|隱藏書籤列|모음 숨기기|Ocultar barra|Leiste ausblenden|Masquer la barre|Ocultar barra|Скрыть панель
+compact|详细列表紧凑行距|Compact detail rows|詳細をコンパクトに|詳細清單緊湊列距|자세히 간격 좁게|Filas compactas|Kompakte Zeilen|Lignes compactes|Linhas compactas|Компактные строки
+color|标签颜色|Tab colour|タブの色|標籤顏色|탭 색상|Color de pestaña|Tabfarbe|Couleur d’onglet|Cor da guia|Цвет вкладки
+colorCustom|自定义颜色…|Custom colour…|カスタム色…|自訂顏色…|사용자 지정 색상…|Color personalizado…|Eigene Farbe…|Couleur personnalisée…|Cor personalizada…|Свой цвет…
+colorReset|恢复默认颜色|Default colour|既定の色に戻す|恢復預設顏色|기본 색상|Color predeterminado|Standardfarbe|Couleur par défaut|Cor padrão|Цвет по умолчанию
+colAuto|恢复自动列宽|Automatic column widths|列幅を自動に戻す|恢復自動欄寬|열 너비 자동|Anchos automáticos|Spaltenbreiten automatisch|Largeurs automatiques|Larguras automáticas|Автоматическая ширина
+image|图片无法预览|Preview unavailable|プレビュー不可|無法預覽|미리 보기 불가|Sin vista previa|Vorschau nicht verfügbar|Aperçu indisponible|Prévia indisponível|Нет предпросмотра
+filterAll|全部|All|すべて|全部|전체|Todo|Alle|Tout|Tudo|Все
+filterFolders|文件夹|Folders|フォルダ|資料夾|폴더|Carpetas|Ordner|Dossiers|Pastas|Папки
+filterImages|图片|Images|画像|圖片|이미지|Imágenes|Bilder|Images|Imagens|Фото
+filterVideo|视频|Video|動画|影片|동영상|Vídeos|Videos|Vidéos|Vídeos|Видео
+filterMusic|音乐|Music|音楽|音樂|음악|Música|Musik|Musique|Música|Музыка
+filterDocs|文档|Documents|ドキュメント|文件|문서|Documentos|Dokumente|Documents|Documentos|Документы
+restore|启动时恢复上次的标签|Restore tabs on startup|前回のタブを復元|啟動時還原上次標籤|시작 시 탭 복원|Restaurar pestañas al iniciar|Tabs beim Start wiederherstellen|Restaurer les onglets au démarrage|Restaurar guias ao iniciar|Восстанавливать вкладки при запуске
+slow|加载较慢（网络盘或大文件夹），按 Esc 取消|Slow loading (network or large folder). Esc cancels|読み込みが遅いです。Esc で中止|載入較慢，按 Esc 取消|느린 로딩, Esc로 취소|Carga lenta. Esc cancela|Langsames Laden. Esc bricht ab|Chargement lent. Échap annule|Carregamento lento. Esc cancela|Медленная загрузка. Esc — отмена
+bg|背景颜色|Background|背景色|背景顏色|배경색|Fondo|Hintergrund|Arrière-plan|Fundo|Фон
+bgDefault|默认|Default|既定|預設|기본|Predeterminado|Standard|Par défaut|Padrão|По умолчанию
+bgCustom|自定义…|Custom…|カスタム…|自訂…|사용자 지정…|Personalizado…|Eigene…|Personnalisé…|Personalizado…|Свой…
+bgWarm|暖米|Warm cream|暖色クリーム|暖米|웜 크림|Crema cálido|Warmcreme|Crème chaude|Creme quente|Тёплый крем
+bgMint|薄荷|Mint|ミント|薄荷|민트|Menta|Mint|Menthe|Menta|Мята
+bgSky|浅蓝|Light blue|ライトブルー|淺藍|연한 파랑|Azul claro|Hellblau|Bleu clair|Azul claro|Голубой
+bgPink|浅粉|Light pink|ライトピンク|淺粉|연한 분홍|Rosa claro|Hellrosa|Rose clair|Rosa claro|Розовый
+bgGray|浅灰|Light gray|ライトグレー|淺灰|연한 회색|Gris claro|Hellgrau|Gris clair|Cinza claro|Серый
+closeAction|关闭窗口时|When closing the window|ウィンドウを閉じるとき|關閉視窗時|창을 닫을 때|Al cerrar la ventana|Beim Schließen|À la fermeture|Ao fechar a janela|При закрытии окна
+closeExit|退出程序|Exit the app|アプリを終了|結束程式|앱 종료|Salir|Beenden|Quitter|Encerrar|Выйти
+closeTray|最小化到托盘|Minimise to tray|トレイに最小化|最小化到系統匣|트레이로 최소화|Minimizar a la bandeja|In die Taskleiste minimieren|Réduire dans la barre d’état|Minimizar para a bandeja|Свернуть в трей
+trayOpen|打开 GlanceFold|Open GlanceFold|GlanceFold を開く|開啟 GlanceFold|GlanceFold 열기|Abrir GlanceFold|GlanceFold öffnen|Ouvrir GlanceFold|Abrir o GlanceFold|Открыть GlanceFold
+trayHint|已最小化到托盘，点托盘图标可重新打开。|Minimised to the tray. Click the tray icon to reopen.|トレイに最小化しました。アイコンで再表示できます。|已最小化到系統匣，點圖示可重新開啟。|트레이로 최소화했습니다. 아이콘을 클릭해 다시 여세요.|Minimizado a la bandeja. Haga clic en el icono para abrir.|In die Taskleiste minimiert. Zum Öffnen auf das Symbol klicken.|Réduit dans la barre d’état. Cliquez sur l’icône pour rouvrir.|Minimizado para a bandeja. Clique no ícone para reabrir.|Свёрнуто в трей. Щёлкните значок, чтобы открыть.
+hotkey|全局快捷键（显示/隐藏）|Global hotkey (show/hide)|グローバルキー（表示/非表示）|全域快速鍵（顯示/隱藏）|전역 단축키 (표시/숨기기)|Atajo global (mostrar/ocultar)|Globaler Hotkey (anzeigen/verstecken)|Raccourci global (afficher/masquer)|Atalho global (mostrar/ocultar)|Глобальная клавиша (показать/скрыть)
+hotkeyPress|请按快捷键…（Esc 取消）|Press a key… (Esc cancels)|キーを押してください…（Esc で取消）|請按快速鍵…（Esc 取消）|키를 누르세요… (Esc 취소)|Pulse una tecla… (Esc cancela)|Taste drücken… (Esc bricht ab)|Appuyez sur une touche… (Échap annule)|Pressione uma tecla… (Esc cancela)|Нажмите клавишу… (Esc — отмена)
+hotkeyOff|禁用|Disable|無効|停用|사용 안 함|Desactivar|Deaktivieren|Désactiver|Desativar|Отключить
+hotkeySet|设置…|Set…|設定…|設定…|설정…|Asignar…|Festlegen…|Définir…|Definir…|Задать…
+hotkeyConflict|快捷键 {0} 已被其他程序占用，请换一个。|Hotkey {0} is already used by another app. Choose another.|キー {0} は他のアプリが使用中です。別のキーを選んでください。|快速鍵 {0} 已被其他程式佔用，請換一個。|단축키 {0}은(는) 다른 앱이 사용 중입니다. 다른 키를 선택하세요.|El atajo {0} ya lo usa otra app. Elija otro.|Hotkey {0} wird von einer anderen App verwendet. Bitte anderen wählen.|Le raccourci {0} est déjà utilisé par une autre app. Choisissez-en un autre.|O atalho {0} já é usado por outro app. Escolha outro.|Клавиша {0} уже занята другим приложением. Выберите другую.
+hotkeyInvalid|这个组合不能用作全局快捷键，请用功能键或带 Ctrl/Alt/Win 的组合。|That combination cannot be a global hotkey. Use a function key or Ctrl/Alt/Win combo.|その組み合わせは使えません。ファンクションキーか Ctrl/Alt/Win 併用を。|此組合不能用作全域快速鍵，請用功能鍵或 Ctrl/Alt/Win 組合。|이 조합은 전역 단축키로 쓸 수 없습니다. 기능 키나 Ctrl/Alt/Win 조합을 쓰세요.|Esa combinación no sirve. Use una tecla de función o Ctrl/Alt/Win.|Diese Kombination geht nicht. Funktionstaste oder Ctrl/Alt/Win verwenden.|Cette combinaison ne convient pas. Touche de fonction ou Ctrl/Alt/Win.|Essa combinação não serve. Use tecla de função ou Ctrl/Alt/Win.|Эта комбинация не подходит. Используйте функциональную клавишу или Ctrl/Alt/Win.
+recent|最近|Recent|最近|最近|최근|Recientes|Zuletzt|Récents|Recentes|Недавние
+recentClear|清空最近记录|Clear recent|最近を消去|清除最近記錄|최근 기록 지우기|Borrar recientes|Zuletzt löschen|Effacer les récents|Limpar recentes|Очистить недавние
+aliasSet|设置标签别名…|Set tab alias…|タブの別名を設定…|設定標籤別名…|탭 별칭 설정…|Alias de pestaña…|Tab-Alias setzen…|Alias d’onglet…|Alias da guia…|Задать псевдоним вкладки…
+aliasClear|清除标签别名|Clear tab alias|別名を消去|清除標籤別名|별칭 지우기|Quitar alias|Alias löschen|Effacer l’alias|Limpar alias|Убрать псевдоним
+cancelled|已取消加载，显示已读到的部分|Loading cancelled; showing what was read|中止しました。読み込み済みを表示|已取消載入，顯示已讀部分|로딩 취소됨, 읽은 부분 표시|Carga cancelada; se muestra lo leído|Laden abgebrochen; Gelesenes wird gezeigt|Chargement annulé; affichage partiel|Carregamento cancelado; exibição parcial|Загрузка отменена; показано прочитанное".Split('\n'))
         {
             var parts=row.TrimEnd().Split('|');
             texts.Add(parts[0],parts.Skip(1).ToArray());
@@ -97,6 +138,8 @@ internal static class Dialogs
             MaximizeBox=false,MinimizeBox=false,FormBorderStyle=FormBorderStyle.FixedDialog,AutoScaleMode=AutoScaleMode.None,
             ClientSize=new Size(UI.Px(456),UI.Px(height)),BackColor=Color.White,ForeColor=UI.Ink,
             Font=SystemFonts.MessageBoxFont};
+        typeof(Control).GetProperty("DoubleBuffered",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+            ?.SetValue(window,true);
         var ok=UI.Button(W.Get("save"),92);
         var cancel=UI.Button(L10n.S("Cancel"),92);
         ok.DialogResult=DialogResult.OK;
@@ -115,16 +158,27 @@ internal static class Dialogs
         window.Controls.Add(c);return c;
     }
 
-    internal static Preferences Edit(IWin32Window owner,Preferences p)
+    // bgPreview (optional) receives a background ARGB to show on the main
+    // window immediately; it must not persist anything. Cancelling the
+    // dialog replays the original colour through it, OK leaves the last
+    // previewed colour for the caller to persist via nextUi.
+    internal static Preferences Edit(IWin32Window owner,Preferences p,UiPrefs ui,out UiPrefs nextUi,
+        Action<int> bgPreview=null,Func<int,bool> tryHotkey=null)
     {
-        using var f=SettingsForm(p,StartupOption.Current(),out var result);
-        return f.ShowDialog(owner)==DialogResult.OK ? result() : null;
+        using var f=SettingsForm(p,StartupOption.Current(),out var result,ui,out var uiResult,bgPreview,tryHotkey);
+        bool ok=f.ShowDialog(owner)==DialogResult.OK;
+        nextUi=ok?uiResult():null;
+        return ok ? result() : null;
     }
 
-    internal static Form SettingsForm(Preferences p,StartupOption startup,out Func<Preferences> result)
+    internal static Form SettingsForm(Preferences p,StartupOption startup,out Func<Preferences> result)=>
+        SettingsForm(p,startup,out result,null,out _);
+    internal static Form SettingsForm(Preferences p,StartupOption startup,out Func<Preferences> result,
+        UiPrefs ui,out Func<UiPrefs> uiResult,Action<int> bgPreview=null,Func<int,bool> tryHotkey=null)
     {
+        ui??=new UiPrefs();
         bool note=startup.OtherCopy || startup.Error!=null;
-        var f=Box(W.Get("settings"),note?423:391);
+        var f=Box(W.Get("settings"),(note?459:427)+184);
         var a=Place(f,new RadioButton{Text=W.Get("classic"),Checked=!p.Quick},12);
         var b=Place(f,new RadioButton{Text=W.Get("quick"),Checked=p.Quick},46);
         CheckBox Check(string key,bool on,int y,int width=420)=>Place(f,new CheckBox{Text=W.Get(key),Checked=on},y,width);
@@ -141,16 +195,116 @@ internal static class Dialogs
         var sizes=new[]{0,64,128,256,512};
         cache.Items.AddRange(sizes.Select(m=>m==0?W.Get("auto"):m+" MB").ToArray());
         cache.SelectedIndex=Array.IndexOf(sizes,p.CacheMB);
-        var login=Check("startup",startup.Enabled,290);
+        Place(f,new Label{Text=W.Get("barStyle"),TextAlign=ContentAlignment.MiddleLeft},282,210);
+        var bar=Place(f,new BarCombo{ItemHeight=UI.Px(27)-4,AccessibleName=W.Get("barStyle")},283,188,246);
+        bar.Items.AddRange(new[]{W.Get("barOnly"),W.Get("barFramed"),W.Get("barHidden")});
+        bar.SelectedIndex=ui.BookmarkBar;
+        var compact=Check("compact",ui.Compact,320);
+        var restore=Check("restore",ui.RestoreSession,356);
+        Place(f,new Label{Text=W.Get("bg"),TextAlign=ContentAlignment.MiddleLeft},392,210);
+        var bg=Place(f,new SwatchCombo{ItemHeight=UI.Px(27)-4,AccessibleName=W.Get("bg")},393,188,246);
+        int bgArgb=ui.BgArgb, originalBg=ui.BgArgb;
+        void RefreshBgItems(){
+            bg.Items.Clear();
+            string[] names={W.Get("bgDefault"),W.Get("bgWarm"),W.Get("bgMint"),W.Get("bgSky"),W.Get("bgPink"),W.Get("bgGray")};
+            for(int i=0;i<6;i++)bg.Items.Add(new SwatchItem(names[i],Color.FromArgb(UiPrefs.BgPresets[i])));
+            string custom=bgArgb!=0&&Array.IndexOf(UiPrefs.BgPresets,bgArgb)<0
+                ?W.Get("bgCustom")+" #"+(bgArgb&0xFFFFFF).ToString("X6"):W.Get("bgCustom");
+            bg.Items.Add(new SwatchItem(custom,bgArgb==0?Color.White:Color.FromArgb(bgArgb)));
+        }
+        RefreshBgItems();
+        bg.DropDownWidth=Math.Max(bg.Width,UI.Px(248));
+        int preset=Array.IndexOf(UiPrefs.BgPresets,bgArgb);
+        bg.SelectedIndex=bgArgb==0?0:preset>=0?preset:6;
+        bool bgBusy=false;
+        // Live preview: browsing presets (mouse or keyboard) previews at
+        // once. The custom entry previews only after the system picker is
+        // confirmed (ColorDialog raises no live-change event); cancelling
+        // the picker leaves bgArgb and the preview on the previous colour.
+        bg.SelectedIndexChanged+=(_,_)=>{
+            if(bgBusy||bg.SelectedIndex<0||bg.SelectedIndex>=6)return;
+            bgArgb=bg.SelectedIndex==0?0:UiPrefs.BgPresets[bg.SelectedIndex];
+            bgPreview?.Invoke(bgArgb);
+        };
+        bg.DropDownClosed+=(_,_)=>{
+            // Esc reverts the displayed selection without a commit; resync
+            // the preview (and pending value) with what is now displayed.
+            if(bgBusy||bg.SelectedIndex<0||bg.SelectedIndex>=6)return;
+            bgArgb=bg.SelectedIndex==0?0:UiPrefs.BgPresets[bg.SelectedIndex];
+            bgPreview?.Invoke(bgArgb);
+        };
+        bg.SelectionChangeCommitted+=(_,_)=>{
+            if(bgBusy)return;
+            if(bg.SelectedIndex==0)bgArgb=0;
+            else if(bg.SelectedIndex<6)bgArgb=UiPrefs.BgPresets[bg.SelectedIndex];
+            else {using var d=new ColorDialog{FullOpen=true,Color=bgArgb==0?Color.White:Color.FromArgb(bgArgb)};
+                if(d.ShowDialog(f)==DialogResult.OK)bgArgb=UiPrefs.Opaque(d.Color).ToArgb();
+                bgBusy=true;RefreshBgItems();
+                int match=Array.IndexOf(UiPrefs.BgPresets,bgArgb);
+                bg.SelectedIndex=bgArgb==0?0:match>=0?match:6;
+                bgBusy=false;bg.Invalidate();}
+            bgPreview?.Invoke(bgArgb);
+        };
+        Place(f,new Label{Text=W.Get("closeAction"),TextAlign=ContentAlignment.MiddleLeft},428,210);
+        var closeAction=Place(f,new BarCombo{ItemHeight=UI.Px(27)-4,AccessibleName=W.Get("closeAction")},429,188,246);
+        closeAction.Name="CloseAction";
+        closeAction.Items.AddRange(new[]{W.Get("closeExit"),W.Get("closeTray")});
+        closeAction.SelectedIndex=ui.CloseToTray?1:0;
+        Place(f,new Label{Text=W.Get("hotkey"),TextAlign=ContentAlignment.MiddleLeft},464,210);
+        int hotkey=ui.Hotkey, originalHotkey=ui.Hotkey;
+        var hotkeyButton=Place(f,new Button{UseMnemonic=false,AccessibleName=W.Get("hotkey")},465,116,246);
+        hotkeyButton.Name="Hotkey";
+        var hotkeyOff=Place(f,new Button{Text=W.Get("hotkeyOff"),UseMnemonic=false},465,64,370);
+        hotkeyOff.Name="HotkeyOff";
+        // Capture button shows the current key, or "Set…" when unset --
+        // never "Disable", which is the separate clear button beside it
+        // (two identical 禁用 buttons confused users). Clear is greyed
+        // out while there is nothing to clear.
+        void ShowHotkey(){hotkeyButton.Text=hotkey==0?W.Get("hotkeySet"):HotkeyName.Format(hotkey);
+            hotkeyOff.Enabled=hotkey!=0;}
+        ShowHotkey();
+        bool capturing=false;
+        bool ApplyHotkey(int candidate)
+        {
+            if(candidate==hotkey)return true;
+            if(!HotkeyName.Valid(candidate))
+            {MessageBox.Show(f,W.Get("hotkeyInvalid"),f.Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);return false;}
+            // Live conflict test against other apps (callback registers
+            // for real; Cancel replays the original, like bg preview).
+            if(tryHotkey!=null && !tryHotkey(candidate))
+            {MessageBox.Show(f,string.Format(W.Get("hotkeyConflict"),HotkeyName.Format(candidate)),
+                f.Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);return false;}
+            hotkey=candidate;ShowHotkey();return true;
+        }
+        hotkeyButton.Click+=(_,_)=>{capturing=true;hotkeyButton.Text=W.Get("hotkeyPress");hotkeyButton.Focus();};
+        hotkeyButton.KeyDown+=(_,e)=>{
+            if(!capturing)return;
+            e.SuppressKeyPress=true;e.Handled=true;
+            var key=e.KeyCode;
+            if(key==Keys.Escape){capturing=false;ShowHotkey();return;}
+            if(key==Keys.ControlKey||key==Keys.Menu||key==Keys.ShiftKey
+                ||key==Keys.LWin||key==Keys.RWin)return; // wait for main key
+            int mods=(e.Alt?1:0)|(e.Control?2:0)|(e.Shift?4:0)
+                |((Control.ModifierKeys&Keys.LWin)!=0||(Control.ModifierKeys&Keys.RWin)!=0?8:0);
+            capturing=false;
+            if(!ApplyHotkey(HotkeyName.Pack(mods,(int)key)))ShowHotkey();
+        };
+        hotkeyButton.Leave+=(_,_)=>{if(capturing){capturing=false;ShowHotkey();}};
+        hotkeyOff.Click+=(_,_)=>ApplyHotkey(0);
+        var login=Check("startup",startup.Enabled,500);
         login.Name="Startup";login.Enabled=startup.Error==null;
         if(note)
         {
             var text=startup.Error==null?W.Get("startupOther"):W.Get("startupFail");
-            var label=Place(f,new Label{Text=text,ForeColor=UI.Accent,AutoEllipsis=true},322);
+            var label=Place(f,new Label{Text=text,ForeColor=UI.Accent,AutoEllipsis=true},532);
             if(startup.Error!=null)label.AccessibleDescription=startup.Error;
         }
         f.FormClosing+=(_,e)=>{
-            if(f.DialogResult!=DialogResult.OK || !login.Enabled)return;
+            // Cancel/X restores the original background preview. An OK that
+            // is blocked below (startup error) keeps the preview, because
+            // the dialog stays open and may still be confirmed or cancelled.
+            if(f.DialogResult!=DialogResult.OK){bgPreview?.Invoke(originalBg);tryHotkey?.Invoke(originalHotkey);return;}
+            if(!login.Enabled)return;
             string error=startup.Apply(login.Checked);
             if(error==null)return;
             e.Cancel=true;
@@ -159,6 +313,11 @@ internal static class Dialogs
         };
         result=()=>new Preferences {Quick=b.Checked,Guard=guard.Checked,Seconds=seconds.SelectedIndex+1,Feedback=info.Checked,
             Confirm=confirm.Checked,Preview=preview.Checked,CacheMB=sizes[cache.SelectedIndex]};
+        uiResult=()=>{var next=new UiPrefs{BookmarkBar=bar.SelectedIndex,
+            LastVisible=bar.SelectedIndex==2?ui.LastVisible:bar.SelectedIndex,Compact=compact.Checked,
+            RestoreSession=restore.Checked,BgArgb=bgArgb,CloseToTray=closeAction.SelectedIndex==1,
+            TrayHintShown=ui.TrayHintShown,Hotkey=hotkey};
+            Array.Copy(ui.Cols,next.Cols,4);return next;};
         return f;
     }
 
@@ -180,5 +339,40 @@ internal static class Dialogs
         if(f.ShowDialog(owner)!=DialogResult.OK)return false;
         job.Policy=skip.Checked ? Collision.Skip : ask.Checked ? Collision.Ask : Collision.Both;
         return true;
+    }
+}
+
+internal sealed class SwatchItem
+{
+    internal readonly string Name; internal readonly Color Color;
+    internal SwatchItem(string name,Color color){Name=name;Color=color;}
+    public override string ToString()=>Name;
+}
+internal sealed class SwatchCombo : BarCombo
+{
+    protected override void Face(Graphics g)
+    {
+        BarArt.Face(g,ClientRectangle,Color.White,Focused&&ShowFocusCues,Parent?.BackColor??Color.White);
+        int arrow=UI.Px(26),x=UI.Px(8);
+        if(SelectedItem is SwatchItem item)
+        {
+            int sw=UI.Px(16),y=(Height-sw)/2;
+            using(var fill=new SolidBrush(item.Color))g.FillRectangle(fill,x,y,sw,sw);
+            using(var edge=new Pen(Color.FromArgb(170,182,196)))g.DrawRectangle(edge,x,y,sw-1,sw-1);
+            x+=sw+UI.Px(7);
+        }
+        BarArt.Text(g,Text,Font,new Rectangle(x,0,Math.Max(1,Width-x-arrow),Height),UI.Ink);
+        BarArt.Glyph(g,"down",new Rectangle(Width-arrow,0,arrow,Height),UI.Muted);
+    }
+    protected override void OnDrawItem(DrawItemEventArgs e)
+    {
+        e.DrawBackground();
+        if(e.Index<0||e.Index>=Items.Count||Items[e.Index] is not SwatchItem item)return;
+        int sw=UI.Px(18),x=e.Bounds.X+UI.Px(6),y=e.Bounds.Y+(e.Bounds.Height-sw)/2;
+        using(var fill=new SolidBrush(item.Color))e.Graphics.FillRectangle(fill,x,y,sw,sw);
+        using(var edge=new Pen(Color.FromArgb(170,182,196)))e.Graphics.DrawRectangle(edge,x,y,sw-1,sw-1);
+        BarArt.Text(e.Graphics,item.Name,Font,
+            new Rectangle(x+sw+UI.Px(8),e.Bounds.Y,Math.Max(1,e.Bounds.Width-sw-UI.Px(20)),e.Bounds.Height),e.ForeColor);
+        e.DrawFocusRectangle();
     }
 }

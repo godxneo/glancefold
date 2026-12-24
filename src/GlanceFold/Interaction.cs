@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -73,12 +73,26 @@ internal sealed partial class MainForm
         Grid.DragSelection+=StartDrag;
         InitDrop();
         options.Click+=(_,_)=>{
-            var next=Dialogs.Edit(this,prefs);
+            // Preview only repaints with the candidate colour; Ui (and
+            // ui-prefs.txt) change solely on OK below, and Cancel replays
+            // the original colour through the same callback.
+            var next=Dialogs.Edit(this,prefs,Ui,out var nextUi,argb=>ApplyBackground(argb),
+                packed=>TryApplyHotkey(packed));
             if(next==null)return;
             prefs=next;
+            if(nextUi!=null)
+            {
+                Ui.BookmarkBar=nextUi.BookmarkBar;Ui.LastVisible=nextUi.LastVisible;Ui.Compact=nextUi.Compact;
+                Ui.RestoreSession=nextUi.RestoreSession;Ui.BgArgb=nextUi.BgArgb;
+                Ui.CloseToTray=nextUi.CloseToTray;Ui.TrayHintShown=nextUi.TrayHintShown;Ui.Hotkey=nextUi.Hotkey;
+                ApplyBackground();
+                Save("ui-prefs.txt",()=>store.SaveUi(Ui));
+                ApplyUi();
+            }
             Grid.Quick=next.Quick;
             Grid.SetBudget(next.CacheMB);
             Save("options.txt",()=>store.SavePreferences(next));
+            SaveSession();
             Render(Grid.Offset,false,Grid.CapturePosition(),true);
             Grid.Focus();Grid.Invalidate();
         };
@@ -95,14 +109,28 @@ internal sealed partial class MainForm
         actions.Font=headerFont;
         actions.Parent.SizeChanged+=(_,_)=>SizeActions();
         pulse.Tick+=(_,_)=>{
-            if(stopped)return;
+            if(stopped||!Visible)return;
+            bool slowChanged=false;
+            foreach(var tab in Tabs)
+                if((tab.Scanning||tab.Calculating) && !tab.Slow
+                    && (uint)(Environment.TickCount-tab.ScanStart)>5000)
+                {tab.Slow=true;slowChanged=true;}
+            if(slowChanged)Render(Grid.Offset,true,Grid.CapturePosition(),true);
             if(gate.Tick() && prefs.Feedback)Grid.Invalidate();
             if(notice.Length>0 && (uint)(Environment.TickCount-noticeTick)>2200){notice="";UpdateStatus();}
             if(Grid.Cut.Count!=0 && ClipboardVersion()!=cutVersion){Grid.Cut.Clear();Grid.Invalidate();}
         };
         pulse.Start();
         FormClosing+=(_,e)=>{
-            if(busy && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Tell(W.Get("busy"));}
+            if(busy && e.CloseReason==CloseReason.UserClosing)
+            {e.Cancel=true;exitRequested=false;Tell(W.Get("busy"));return;}
+            SaveSession();
+            // Persist interface prefs on the way out too, so a colour or
+            // toggle changed this session survives even if an earlier
+            // save was missed or overwritten by another copy.
+            Save("ui-prefs.txt",()=>store.SaveUi(Ui));
+            if(Ui.CloseToTray && !exitRequested && e.CloseReason==CloseReason.UserClosing)
+            {e.Cancel=true;HideToTray();}
         };
     }
 
@@ -198,6 +226,16 @@ internal sealed partial class MainForm
         if(!stopped)Grid.Focus();
     }
 
+    // Ctrl+Shift+C / context menu: full path(s), one per line for multi-select.
+    internal Action<string> WritePathText = Clipboard.SetText;
+    internal void CopyPaths()
+    {
+        var set=Grid.Chosen;
+        if(set.Length==0)return;
+        try{WritePathText(string.Join(Environment.NewLine,set.Select(x=>x.Path)));}
+        catch(System.Runtime.InteropServices.ExternalException){Tell(L10n.S("CopyPath"));}
+    }
+
     void ShowMenu(Entry item,Point point)
     {
         foreach(var old in menu.Items.Cast<ToolStripItem>().ToArray())old.Dispose();
@@ -227,7 +265,7 @@ internal sealed partial class MainForm
             Cmd("rename","F2",set.Length==1);
             Cmd("delete","Del");
             menu.Items.Add(new ToolStripSeparator());
-            Add(L10n.S("CopyPath"),()=>Clipboard.SetText(string.Join(Environment.NewLine,set.Select(x=>x.Path))));
+            Add(L10n.S("CopyPath"),CopyPaths,"Ctrl+Shift+C");
             Cmd("props","Alt+Enter",set.Length==1);
         }
         else

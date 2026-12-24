@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -23,6 +23,9 @@ internal sealed class TabStrip : Control
     bool overflow;
     public event Action<Tab> SelectTab, CloseTab;
     public event Action Add;
+    public event Action<Tab,Point> ColorRequested;
+    internal Func<string,Color?> ColorOf;
+    internal Func<string,string> AliasOf;
     int Arrow => UI.Px(33);
     int Pad => UI.Px(10);
     int Start => Pad + (overflow ? Arrow : 0);
@@ -49,8 +52,9 @@ internal sealed class TabStrip : Control
             .Where(g => g.Count() > 1).Select(g => g.Key), Paths.Compare);
         foreach (var t in tabs)
         {
-            string text = Paths.Leaf(t.Origin);
-            if (duplicates.Contains(text))
+            string alias = AliasOf?.Invoke(t.Origin);
+            string text = alias ?? Paths.Leaf(t.Origin);
+            if (alias == null && duplicates.Contains(text))
             {
                 string parent = System.IO.Path.GetDirectoryName(t.Origin);
                 if (!string.IsNullOrEmpty(parent)) text = Paths.Leaf(parent) + "\\" + text;
@@ -65,7 +69,7 @@ internal sealed class TabStrip : Control
 
     void AddCell(Tab tab, string text)
     {
-        int width = Math.Min(UI.Px(260), TextRenderer.MeasureText(text, Font).Width + UI.Px(tab == null ? 22 : 48));
+        int width = Math.Min(UI.Px(260), TextRenderer.MeasureText(text, Font).Width + UI.Px(tab == null ? 22 : 66));
         cells.Add(new Cell { Text = text, Tab = tab, Bounds = new Rectangle(extent, UI.Px(5), width, Height - UI.Px(10)) });
         extent += width + UI.Px(5);
     }
@@ -102,6 +106,12 @@ internal sealed class TabStrip : Control
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
+        if (e.Button == MouseButtons.Right)
+        {
+            var hit = Hit(e.Location);
+            if (hit?.Tab != null) ColorRequested?.Invoke(hit.Tab, PointToScreen(e.Location));
+            return;
+        }
         if (e.Button != MouseButtons.Left) return;
         if (e.X >= Width - Pad - Arrow) { Add?.Invoke(); return; }
         if (overflow && e.X < Start) { ScrollBy(-Span / 2); return; }
@@ -124,8 +134,22 @@ internal sealed class TabStrip : Control
             r.Offset(Start - offset, 0);
             if (r.Right <= Start || r.Left >= Start + Span) continue;
             bool selected = cell.Tab == active;
-            var color = selected ? Color.White : UI.Ink;
-            g.FillRectangle(selected ? orange : normal, r);
+            var accent = cell.Tab == null ? null : ColorOf?.Invoke(cell.Tab.Origin);
+            var color = selected && accent == null ? Color.White : UI.Ink;
+            using var tint = accent == null ? null
+                : new SolidBrush(TabColors.Tint(accent.Value, selected ? 0.30 : 0.14));
+            g.FillRectangle(tint ?? (selected ? orange : normal), r);
+            using var borderPen = new Pen(accent ?? UI.Background);
+            g.DrawRectangle(borderPen, r.X, r.Y, r.Width - 1, r.Height - 1);
+            if (selected && accent != null)
+                g.FillRectangle(orange, r.X, r.Bottom - UI.Px(3), r.Width, UI.Px(3));
+            if (accent != null)
+            {
+                using var dot = new SolidBrush(accent.Value);
+                int d = UI.Px(10);
+                g.FillRectangle(dot, r.X + UI.Px(8), r.Y + (r.Height - d) / 2, d, d);
+                r.X += UI.Px(16); r.Width -= UI.Px(16);
+            }
             if (cell.Tab != null)
             {
                 var close = cell.Close;

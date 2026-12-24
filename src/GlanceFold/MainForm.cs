@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -32,19 +32,20 @@ internal sealed partial class MainForm : Form
     internal readonly CheckBox showHidden = new CheckBox { AutoSize=false, UseMnemonic=false };
     readonly Label sortLabel = Caption(), viewSizeLabel = Caption();
     internal readonly Label languageLabel = Caption();
-    internal readonly Panel header = new Panel { BackColor=BarArt.Background, Dock=DockStyle.Fill, Margin=Padding.Empty };
+    internal readonly Panel header = new Panel { BackColor=Color.White, Dock=DockStyle.Fill, Margin=Padding.Empty };
     readonly Label separator = new Label { BackColor=BarArt.Line };
     readonly TableLayoutPanel layout;
     readonly Font headerFont;
     bool arranging;
-    static Label Caption() => new Label { ForeColor=UI.Ink,TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false };
+    static Label Caption() => new Label { ForeColor=UI.Muted,TextAlign=ContentAlignment.MiddleLeft,UseMnemonic=false };
     readonly ToolTip tip = new ToolTip();
     readonly ContextMenuStrip menu = new ContextMenuStrip();
     readonly Timer searchTimer = new Timer { Interval = 180 };
     readonly Timer renderTimer = new Timer { Interval = 120 };
     // Independent limits keep recursive statistics from blocking directory listings.
-    readonly SemaphoreSlim readers = new SemaphoreSlim(3), counters = new SemaphoreSlim(2);
-    bool syncing, stopped, started, saveBlocked;
+    readonly SemaphoreSlim readers = new SemaphoreSlim(6), counters = new SemaphoreSlim(3);
+    readonly FolderStatsCache statsCache = new FolderStatsCache();
+    bool syncing, stopped, started, saveBlocked, sessionReady;
     readonly HashSet<string> warnings = new HashSet<string>();
     bool allVisible => Active == All;
 
@@ -57,6 +58,7 @@ internal sealed partial class MainForm : Form
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
         catch (Exception ex) when (Scanner.IsFileError(ex) || ex is ArgumentException || ex is System.ComponentModel.Win32Exception) { }
         AutoScaleMode = AutoScaleMode.None;
+        DoubleBuffered = true;
         using (var g = Graphics.FromHwnd(IntPtr.Zero)) UI.Scale = testScale ?? g.DpiX / 96f;
         Font = new Font("Microsoft YaHei UI", 10f);
         ForeColor = UI.Ink;
@@ -65,15 +67,16 @@ internal sealed partial class MainForm : Form
         var screen = Screen.FromPoint(Cursor.Position).WorkingArea;
         MinimumSize = new Size(Math.Min(screen.Width, UI.Px(650)), Math.Min(screen.Height, UI.Px(455)));
         Size = new Size(Math.Min(screen.Width, UI.Px(1280)), Math.Min(screen.Height, UI.Px(820)));
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Margin = Padding.Empty, BackColor = Color.White };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 7, Margin = Padding.Empty, BackColor = Color.White };
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, UI.Px(100)));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,UI.Px(42)));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,UI.Px(34)));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute,UI.Px(38)));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute,0));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, UI.Px(32)));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, UI.Px(44)));
-        headerFont = new Font("Microsoft YaHei UI",UI.Px(14),FontStyle.Bold,GraphicsUnit.Pixel);
+        headerFont = new Font("Microsoft YaHei UI",UI.Px(14),FontStyle.Regular,GraphicsUnit.Pixel);
         header.Font=headerFont;
         header.ForeColor=UI.Ink;
         header.Controls.AddRange(new Control[]{manage,add,addressBar,Star,languageLabel,Language,back,forward,
@@ -99,18 +102,21 @@ internal sealed partial class MainForm : Form
             label.ForeColor = UI.Muted;
         }
         Strip = new TabStrip { Dock = DockStyle.Fill, Margin = Padding.Empty };
+        Strip.ColorOf = path => Colors.For(path);
         Grid = new GalleryGrid { Dock = DockStyle.Fill, Margin = Padding.Empty };
         Grid.SetCardSize(store.CardSize);
         layout.Controls.Add(header,0,0);
         layout.Controls.Add(Library,0,1);
-        layout.Controls.Add(Columns,0,2);
-        layout.Controls.Add(Grid,0,3);
+        layout.Controls.Add(FilterBar,0,2);
+        layout.Controls.Add(Columns,0,3);
+        layout.Controls.Add(Grid,0,4);
         var bottom=new Panel {Dock=DockStyle.Fill,Margin=Padding.Empty,BackColor=Color.White,Padding=new Padding(UI.Px(10),0,UI.Px(10),0)};
         bottom.Controls.Add(Status);bottom.Controls.Add(actions);
-        layout.Controls.Add(bottom,0,4);
-        layout.Controls.Add(Strip,0,5);
+        layout.Controls.Add(bottom,0,5);
+        layout.Controls.Add(Strip,0,6);
         Controls.Add(layout);
         InitLibrary();
+        InitFilter();
         InitTools();
         ApplyLanguage();
         layout.SizeChanged+=(_,_)=>LayoutBars();
@@ -145,12 +151,13 @@ internal sealed partial class MainForm : Form
         {
             if (syncing || Sort.SelectedIndex < 0) return;
             Active.Sort = Sort.SelectedIndex;
+            SaveSession();
             Render(0);
         };
         ViewSize.SelectedIndexChanged += (_, _) =>
         {
             if (syncing || ViewSize.SelectedIndex < 0) return;
-            Grid.SetCardSize(ViewSize.SelectedIndex);
+            Grid.SetCardSize(ViewSize.SelectedIndex);Columns.Relayout();Columns.Invalidate(true);
             Save("card-size.txt", () => store.SaveCardSize(Grid.CardSizeIndex));
         };
         Grid.CardSizeChanged += index =>
@@ -158,6 +165,7 @@ internal sealed partial class MainForm : Form
             syncing = true;
             try { ViewSize.SelectedIndex = index; }
             finally { syncing = false; }
+            Columns.Relayout();Columns.Invalidate(true);
             Save("card-size.txt", () => store.SaveCardSize(index));
         };
         Language.SelectedIndexChanged += (_, _) =>
@@ -181,7 +189,8 @@ internal sealed partial class MainForm : Form
             if (dragging==null && e.Data.GetData(DataFormats.FileDrop) is string[] files)
                 AddPaths(files.Select(p => File.Exists(p) ? Path.GetDirectoryName(p) : p).Where(Directory.Exists));
         };
-        Shown += (_, _) => { LayoutBars(); StartSession(); LayoutBars(); };
+        Shown += (_, _) => { ApplyBackground(); LayoutBars(); StartSession(); LayoutBars();
+            if (Ui.Hotkey != 0 && !hotkeyRegistered) RegisterConfiguredHotkey(true); };
     }
 
     // One header and one shared right column. Only width and language changes
@@ -195,77 +204,97 @@ internal sealed partial class MainForm : Form
         {
             int P(int x)=>UI.Px(x);
             int pad=P(12), gap=P(8), start=pad, end=layout.ClientSize.Width-pad;
-            int h=Sort.Height, step=h+P(14), margin=P(7);
-            int rightW=P(282), split=end-rightW, leftEnd=split-gap;
+            int h=Sort.Height, step=h+P(10), margin=P(8);
             int WidthOf(string s)=>BarArt.Width(s,headerFont);
-            int ButtonW(BarButton b,int min)=>Math.Max(P(min),WidthOf(b.Text)+P(b.Symbol==""?22:35));
+            int ButtonW(BarButton b,int min)=>Math.Max(P(min),WidthOf(b.Text)+P(b.Symbol==""?28:38));
             int Place(Control c,int x,int row,int w)
             {
                 c.SetBounds(x,margin+row*step,Math.Max(1,w),h);
                 return x+w+gap;
             }
-            int languageW=WidthOf(languageLabel.Text)+P(2);
-            Place(languageLabel,split,0,languageW);
-            Place(Language,split+languageW+gap,0,rightW-languageW-2*gap-h);
-            Place(options,end-h,0,h);
-            int mw=ButtonW(manage,110),aw=ButtonW(add,110);
-            int avail=leftEnd-start-gap;
-            if(mw+aw>avail){mw=(int)((long)mw*avail/(mw+aw));aw=avail-mw;}
+            // Row 1 (mockup): manage / add / address+star / search / gear.
+            // Language moves to the right end of row 2.
+            int searchW=Math.Min(P(360),Math.Max(P(200),(end-start)*30/100));
+            int gearX=end-h, searchX=gearX-gap-searchW;
+            Place(searchBar,searchX,0,searchW);
+            Place(options,gearX,0,h);
+            int mw=ButtonW(manage,104),aw=ButtonW(add,104);
+            int viewW=HeaderCards.Visible?ButtonW(HeaderCards,71)+ButtonW(HeaderDetails,71)+gap:0;
+            bool viewBelow=viewW>0 && start+mw+aw+viewW+gap*3>searchX;
+            void Views(int right,int line)
+            {
+                int vx=Place(HeaderCards,right-viewW,line,ButtonW(HeaderCards,71));
+                Place(HeaderDetails,vx,line,ButtonW(HeaderDetails,71));
+            }
+            if(viewW>0&&!viewBelow){Views(searchX-gap,0);searchX-=viewW+gap;}
+            if(start+mw+aw+2*gap>searchX)
+            {
+                int available=searchX-start-2*gap;
+                mw=available*mw/(mw+aw);aw=available-mw;
+            }
+            int row=1;
+            int addressEnd=searchX-gap;
+            bool separateAddress=viewBelow||addressEnd-(start+mw+gap+aw+gap)<P(160);
             int x=Place(manage,start,0,mw);
             x=Place(add,x,0,aw);
-            int row=1;
-            bool separateAddress=leftEnd-x<P(115)+h;
-            int addressX=separateAddress?start:x;
-            int addressRow=separateAddress?row++:0;
-            Place(addressBar,addressX,addressRow,leftEnd-addressX-h+BarArt.Edge);
-            Place(Star,leftEnd-h+BarArt.Edge,addressRow,h-BarArt.Edge);
-
-            var buttons=new[]{back,forward,up,refresh};
-            int[] widths=buttons.Select(b=>ButtonW(b,82)).ToArray();
-            int navW=widths.Sum()+gap*3;
-            int hiddenW=WidthOf(showHidden.Text)+P(34);
-            int sl=WidthOf(sortLabel.Text)+P(4),vl=WidthOf(viewSizeLabel.Text)+P(4);
-            int sw=Math.Max(P(148),L10n.SortOptions.Max(o=>WidthOf(o.ToString()))+P(36));
-            int vw=Math.Max(P(108),L10n.CardSizeOptions.Max(o=>WidthOf(o.ToString()))+P(36));
-            int fieldsW=sl+vl+sw+vw+gap*3;
-            bool together=navW+P(22)+fieldsW+gap+hiddenW<=leftEnd-start;
-            bool hiddenByNav=!together && navW+gap+hiddenW<=end-start;
-            int navRow=row;
-            x=start;
-            for(int i=0;i<buttons.Length;i++) x=Place(buttons[i],x,navRow,widths[i]);
-            separator.Visible=together;
-            if(together)
+            if(separateAddress)
             {
-                separator.SetBounds(x+P(2),margin+navRow*step+P(4),BarArt.Edge,h-P(8));
-                x+=P(14);
+                int right=end;
+                if(viewBelow){Views(end,row);right-=viewW+gap;}
+                Place(addressBar,start,row,right-start-h);
+                Place(Star,right-h,row,h);
+                row++;
             }
             else
             {
-                if(hiddenByNav) Place(showHidden,x,row,hiddenW);
-                row++; x=start;
+                Place(addressBar,x,0,addressEnd-x-h);
+                Place(Star,addressEnd-h,0,h);
             }
-            bool extraRow=!together && (separateAddress
-                ? !hiddenByNav && fieldsW+gap+hiddenW>end-start
-                : !hiddenByNav || leftEnd-x < fieldsW);
-            int maxFields=(extraRow||separateAddress)?end:leftEnd;
-            if(separateAddress && !hiddenByNav && !extraRow) maxFields-=hiddenW+gap;
-            if(together) maxFields-=hiddenW+gap;
-            int space=maxFields-x-sl-vl-gap*3;
-            if(sw+vw>space){sw=space*55/100;vw=space-sw;}
+            // Row 2: nav / sort / view size / show hidden ... language right.
+            var buttons=new[]{back,forward,up,refresh};
+            int[] widths=buttons.Select(b=>ButtonW(b,76)).ToArray();
+            int navW=widths.Sum()+gap*3;
+            int hiddenW=WidthOf(showHidden.Text)+P(34);
+            int sl=WidthOf(sortLabel.Text)+P(4),vl=WidthOf(viewSizeLabel.Text)+P(4);
+            int sw=Math.Max(P(140),L10n.SortOptions.Max(o=>WidthOf(o.ToString()))+P(36));
+            int vw=Math.Max(P(100),L10n.CardSizeOptions.Max(o=>WidthOf(o.ToString()))+P(36));
+            int langLabelW=WidthOf(languageLabel.Text)+P(2);
+            int langW=Math.Max(P(150),WidthOf(Language.Text)+P(36));
+            int fieldsW=sl+sw+vl+vw+gap*3;
+            bool together=navW+gap+fieldsW+gap+hiddenW<=end-start;
+            x=start;
+            for(int i=0;i<buttons.Length;i++) x=Place(buttons[i],x,row,widths[i]);
+            separator.Visible=false;
+            int langGroup=langW+gap+langLabelW;
+            bool languageInNav=!together && x+langGroup<=end;
+            bool hiddenInNav=!together && !languageInNav && x+hiddenW<=end;
+            void LanguageAt(int line)
+            {
+                Place(languageLabel,end-langGroup,line,langLabelW);
+                Place(Language,end-langW,line,langW);
+            }
+            if(languageInNav)LanguageAt(row);
+            if(hiddenInNav)Place(showHidden,x,row,hiddenW);
+            if(!together){row++;x=start;}
+            int space=end-x-sl-vl-gap*3-(together?hiddenW+gap:0);
+            if(sw+vw>space){sw=space*58/100;vw=space-sw;}
             x=Place(sortLabel,x,row,sl);
             x=Place(Sort,x,row,sw);
             x=Place(viewSizeLabel,x,row,vl);
             x=Place(ViewSize,x,row,vw);
-            if(together || (separateAddress && !hiddenByNav && !extraRow)) Place(showHidden,x,row,hiddenW);
-            if(extraRow)
+            if(!hiddenInNav)
             {
-                row++;
-                if(!hiddenByNav) Place(showHidden,start,row,hiddenW);
+                if(x+hiddenW>end){row++;x=start;}
+                x=Place(showHidden,x,row,hiddenW);
             }
-            Place(searchBar,split,separateAddress ? 1 : row,rightW);
+            if(!languageInNav)
+            {
+                if(x+langGroup>end)row++;
+                LanguageAt(row);
+            }
             foreach(var c in new[]{Language,Sort,ViewSize})
                 c.DropDownWidth=Math.Max(c.Width,c.Items.Cast<object>().Select(v=>WidthOf(v.ToString())+P(40)).DefaultIfEmpty(1).Max());
-            int needed=(row+1)*step;
+            int needed=(row+1)*step+P(2);
             if(layout.RowStyles[0].Height!=needed)
             {
                 layout.RowStyles[0].Height=needed;
@@ -275,11 +304,11 @@ internal sealed partial class MainForm : Form
         finally { header.ResumeLayout(false);arranging=false; }
     }
 
-
     void ApplyLanguage()
     {
         syncing = true;
-        Text = L10n.S("Title") + "   ·   1.10.0";
+        Text = L10n.S("Title") + "   ·   1.12.0";
+        RefreshTrayText();
         options.AccessibleName=W.Get("settings");tip.SetToolTip(options,W.Get("settings"));
         foreach(var kv in buttons)kv.Value.Text=kv.Key=="cancel"?L10n.S("Cancel"):W.Get(kv.Key);
         manage.Text = L10n.S("PickFolders"); add.Text = L10n.S("AddFolder");
@@ -322,14 +351,27 @@ internal sealed partial class MainForm : Form
     {
         if (started) return;
         started = true;
-        try { Tabs.AddRange(store.ReadFolders().Select(path => new Tab(path))); }
-        catch (Exception ex) when (Scanner.IsFileError(ex))
+        // Session restore wins over folders.txt (kept in sync for downgrade);
+        // bookmarks are independent. Offline origins stay as unavailable tabs.
+        var session = Ui.RestoreSession ? store.ReadSession() : new SessionData();
+        if (session.Tabs.Count > 0)
         {
-            saveBlocked = true;
-            warnings.Add("folders.txt");
-            MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            foreach (var saved in session.Tabs)
+                Tabs.Add(new Tab(saved.Origin) { Current = saved.Current, Sort = saved.Sort, TypeFilter = saved.TypeFilter });
+            if (session.Details != Grid.Details) SetDetails(session.Details, false);
         }
-        var preferred = Tabs.FirstOrDefault();
+        else
+        {
+            try { Tabs.AddRange(store.ReadFolders().Select(path => new Tab(path))); }
+            catch (Exception ex) when (Scanner.IsFileError(ex))
+            {
+                saveBlocked = true;
+                warnings.Add("folders.txt");
+                MessageBox.Show(this, ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+        var preferred = session.Active >= 0 && session.Active < Tabs.Count ? Tabs[session.Active]
+            : session.Tabs.Count > 0 ? All : Tabs.FirstOrDefault();
         if (start != null)
         {
             preferred = Tabs.FirstOrDefault(t => Paths.Compare.Equals(t.Origin, start));
@@ -339,6 +381,7 @@ internal sealed partial class MainForm : Form
                 Tabs.Insert(0, preferred);
             }
         }
+        sessionReady = true;
         Switch(preferred ?? All);
         foreach (var t in Tabs.OrderByDescending(x => x == Active)) Scan(t);
         Render(0, true);
@@ -359,6 +402,17 @@ internal sealed partial class MainForm : Form
     void SaveTabs()
     {
         if (!saveBlocked) Save("folders.txt", () => store.SaveFolders(Tabs));
+        SaveSession();
+    }
+
+    // Atomic via Settings.Write. Disabled restore writes an empty session so
+    // a stale one is never resurrected. Temporary tabs are excluded.
+    internal void SaveSession()
+    {
+        if (!sessionReady || saveBlocked) return;
+        var data = Ui.RestoreSession
+            ? SessionData.Capture(Tabs, Active, Grid.Details) : new SessionData();
+        Save("session.txt", () => store.SaveSession(data));
     }
 
     void Manage()
@@ -415,15 +469,19 @@ internal sealed partial class MainForm : Form
             Render(Grid.Offset, true, Grid.CapturePosition(), true);
         else
             Render(0, true, tab.Position);
+        if (tab != All) RecordRecent(tab.Current);
+        SaveSession();
     }
 
+    readonly Stack<string> closedTabs = new();
     internal void CloseTab(Tab tab)
     {
         int i = Tabs.IndexOf(tab);
         if (i < 0) return;
+        if (tab.Origin != null) closedTabs.Push(tab.Origin);
         Tabs.RemoveAt(i);
         Stop(tab);
-        if (!tab.Temporary) SaveTabs();
+        if (!tab.Temporary) SaveTabs(); else SaveSession();
         Switch(Active != tab ? Active : Tabs.Count == 0 ? All : Tabs[Math.Min(i, Tabs.Count - 1)]);
     }
 
@@ -441,6 +499,7 @@ internal sealed partial class MainForm : Form
         tab.Forward.Clear();
         tab.Current = path;
         tab.Query = "";
+        tab.TypeFilter = 0;
         tab.Position = null;
         Scan(tab);
         Switch(tab, restore: true);
@@ -453,6 +512,12 @@ internal sealed partial class MainForm : Form
             Search.Clear();
             searchTimer.Stop();
             Active.Query = "";
+            Render(0, true, Grid.CapturePosition(), true);
+            return;
+        }
+        if (Active.TypeFilter != 0)
+        {
+            Active.TypeFilter = 0;
             Render(0, true, Grid.CapturePosition(), true);
             return;
         }
@@ -487,6 +552,7 @@ internal sealed partial class MainForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        RegisterConfiguredHotkey(false);
         try
         {
             int caption = ColorTranslator.ToWin32(UI.Ink);
@@ -564,8 +630,34 @@ internal sealed partial class MainForm : Form
     {
         Stop(tab);
         tab.Error = null; tab.Partial = false; tab.Scanning = true;
+        tab.Slow = false; tab.ScanStart = Environment.TickCount;
         tab.Job = new CancellationTokenSource();
         _ = LoadAsync(tab, tab.Current, tab.Job, tab.Job.Token);
+    }
+
+    // Cancel a slow scan, keeping whatever already arrived. A blocked
+    // network call may finish in the background; its results are discarded
+    // because the job no longer matches. Other tabs are unaffected.
+    internal void CancelScan(Tab tab)
+    {
+        if (tab == null || (!tab.Scanning && !tab.Calculating)) return;
+        var job = tab.Job;
+        tab.Job = null;
+        job?.Cancel();
+        tab.Scanning = tab.Calculating = false;
+        tab.Slow = false;
+        tab.Partial = true;
+        Tell(W.Get("cancelled"));
+        Render(Grid.Offset, true, Grid.CapturePosition(), true);
+    }
+
+    bool CancelLoading()
+    {
+        var scope = (allVisible ? Tabs : new List<Tab> { Active })
+            .Where(t => t.Scanning || t.Calculating).ToList();
+        if (scope.Count == 0) return false;
+        foreach (var tab in scope) CancelScan(tab);
+        return true;
     }
 
     void RequestRender() { if (!stopped && !renderTimer.Enabled) renderTimer.Start(); }
@@ -585,16 +677,18 @@ internal sealed partial class MainForm : Form
             await readers.WaitAsync(token);
             try
             {
-                bool partial = await Task.Run(() => Scanner.Read(tab, path, token, batch =>
+                bool partial = await Task.Factory.StartNew(() => Scanner.Read(tab, path, token, batch =>
                 {
                     entries.AddRange(batch);
                     Post(() => { if (tab.Scanning) tab.Items.AddRange(batch); });
-                }), token);
+                }), token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
                 if (!Current()) return;
                 tab.Partial = partial;
             }
             finally { readers.Release(); }
             tab.Scanning = false;
+            foreach (var e in entries)
+                if (e.Folder && e.Info == null) e.Info = statsCache.TryGet(e.Path);
             tab.Items.Clear();
             tab.Items.AddRange(entries);
             tab.Calculating = entries.Any(e => e.Folder);
@@ -604,7 +698,7 @@ internal sealed partial class MainForm : Form
             await counters.WaitAsync(token);
             try
             {
-                await Task.Run(() =>
+                await Task.Factory.StartNew(() =>
                 {
                     var updates = new List<(Entry Item, Stats Info)>();
                     var watch = Stopwatch.StartNew();
@@ -627,11 +721,13 @@ internal sealed partial class MainForm : Form
                     {
                         token.ThrowIfCancellationRequested();
                         if (!item.Folder) continue;
-                        updates.Add((item, Scanner.Measure(item.Path, token)));
+                        var measured = Scanner.Measure(item.Path, token);
+                        statsCache.Set(item.Path, measured);
+                        updates.Add((item, measured));
                         if (updates.Count >= 64 || watch.ElapsedMilliseconds >= 140) Flush();
                     }
                     Flush();
-                }, token);
+                }, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             }
             finally { counters.Release(); }
         }
@@ -701,31 +797,34 @@ internal sealed partial class MainForm : Form
         Strip.Bind(Tabs, allVisible ? null : Active, total, reveal);
         var raw = combined ?? Active.Items;
         string q = Active.Query.Trim();
-        var display = Ordered(q.Length == 0 ? raw : raw.Where(e => e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0), Active.Sort);
+        var searched = q.Length == 0 ? raw : raw.Where(e => e.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+        RefreshFilter(TypeFilters.Counts(searched));
+        bool filtering = q.Length > 0 || Active.TypeFilter != 0;
+        var display = Ordered(searched.Where(e => TypeFilters.Matches(e, Active.TypeFilter)), Active.Sort);
         var scope = allVisible ? Tabs : new List<Tab>{ Active };
         int failures = scope.Count(t => t.Error != null);
         bool loading = scope.Any(t => t.Scanning);
         bool counting = scope.Any(t => t.Calculating);
         string empty = Tabs.Count == 0 ? L10n.S("PromptPick") :
             loading ? L10n.S("Scanning") : failures > 0 && raw.Count == 0 ? L10n.S("Offline") :
-            q.Length > 0 ? L10n.S("NoMatch") : L10n.S("Empty");
+            filtering ? L10n.S("NoMatch") : L10n.S("Empty");
         Grid.Bind(display, allVisible, offset, empty, position,
             loading || (counting && (Active.Sort == 2 || Active.Sort == 3 || Active.Sort == 7)), sameView);
-        back.Enabled = !string.IsNullOrEmpty(Search.Text) || Active.History.Count != 0 || (allVisible && Tabs.Any(x => x.History.Count != 0));
+        back.Enabled = filtering || !string.IsNullOrEmpty(Search.Text) || Active.History.Count != 0 || (allVisible && Tabs.Any(x => x.History.Count != 0));
         forward.Enabled = Active.Forward.Count != 0 || (allVisible && Tabs.Any(x => x.Forward.Count != 0));
         up.Enabled = !allVisible && !Paths.Compare.Equals(Active.Origin, Active.Current);
         refresh.Enabled = Tabs.Count > 0;
         LocationLabel.Text = allVisible ? L10n.S("All") + "   " + string.Join("   |   ", Tabs.Select(t => t.Current)) : Active.Current;
         UpdateCrumbs();
         RefreshLibrary();
-        string counts = q.Length == 0 ? string.Format(L10n.S("Status"), raw.Count)+"   ·   "+W.Get(prefs.Quick?"quick":"classic") :
+        string counts = !filtering ? string.Format(L10n.S("Status"), raw.Count)+"   ·   "+W.Get(prefs.Quick?"quick":"classic") :
             string.Format(L10n.S("Matches"), display.Count, raw.Count);
         var status = new List<string>();
         if (warnings.Count > 0) status.Add(L10n.S("WriteError"));
         if (failures > 0) status.Add(L10n.S("Offline") + (allVisible ? " (" + failures + ")" : ""));
         if (scope.Any(t => t.Partial)) status.Add(L10n.S("Partial"));
-        if (loading) status.Add(L10n.S("Scanning"));
-        else if (counting) status.Add(L10n.S("Calculating"));
+        if (loading) status.Add(scope.Any(t => t.Slow) ? W.Get("slow") : L10n.S("Scanning"));
+        else if (counting) status.Add(scope.Any(t => t.Slow) ? W.Get("slow") : L10n.S("Calculating"));
         if (Tabs.Count > 0 && (failures < scope.Count || raw.Count > 0)) status.Add(counts);
         normal = status.Count == 0 ? empty : string.Join("    ·    ", status);
         UpdateStatus();
@@ -734,6 +833,7 @@ internal sealed partial class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys key)
     {
+        if(key==Keys.Escape&&CancelBookmarkDrag())return true;
         if(ManageKey(key,((long)msg.LParam&0x40000000)!=0))return true;
         switch (key)
         {
@@ -744,13 +844,30 @@ internal sealed partial class MainForm : Form
                 return true;
             case Keys.Control | Keys.D1: SetDetails(false);return true;
             case Keys.Control | Keys.D2: SetDetails(true);return true;
+            case Keys.Control | Keys.Shift | Keys.B: ToggleBookmarkBar();return true;
+            case Keys.Control | Keys.Shift | Keys.C when !Search.ContainsFocus && !addressEdit.Visible:
+                CopyPaths(); return true;
+            case Keys.Control | Keys.Shift | Keys.T:
+                if (closedTabs.Count > 0) AddPaths(new[]{closedTabs.Pop()});
+                return true;
+            case Keys.Control | Keys.Shift | Keys.R: ShowRecentMenu(Cursor.Position); return true;
             case Keys.F5: Reload(); return true;
             case Keys.Control | Keys.F: Search.Focus(); Search.SelectAll(); return true;
             case Keys.Alt | Keys.Left: Back(); return true;
             case Keys.Alt | Keys.Right: Forward(); return true;
             case Keys.Control | Keys.L: EditAddress(); return true;
             case Keys.Alt | Keys.Up: Up(); return true;
-            case Keys.Escape when !Sort.DroppedDown && !Language.DroppedDown && !ViewSize.DroppedDown: Search.Clear(); return true;
+            case Keys.Alt | Keys.D1: SetFilter(0); return true;
+            case Keys.Alt | Keys.D2: SetFilter(1); return true;
+            case Keys.Alt | Keys.D3: SetFilter(2); return true;
+            case Keys.Alt | Keys.D4: SetFilter(3); return true;
+            case Keys.Alt | Keys.D5: SetFilter(4); return true;
+            case Keys.Alt | Keys.D6: SetFilter(5); return true;
+            case Keys.Escape when !Sort.DroppedDown && !Language.DroppedDown && !ViewSize.DroppedDown:
+                if (!string.IsNullOrEmpty(Search.Text)) Search.Clear();
+                else if (Active.TypeFilter != 0) { Active.TypeFilter = 0; Render(0); }
+                else CancelLoading();
+                return true;
             case Keys.Control | Keys.Tab:
                 int next = Tabs.IndexOf(Active) + 1;
                 Switch(next < Tabs.Count ? Tabs[next] : All);
@@ -767,7 +884,8 @@ internal sealed partial class MainForm : Form
             foreach (var t in Tabs) Stop(t);
             pulse.Dispose();
             renderTimer.Dispose(); searchTimer.Dispose();
-            bookmarkMenu.Dispose(); menu.Dispose(); tip.Dispose(); headerFont.Dispose(); LocationLabel.Dispose();
+            DisposeTray();
+            bookmarkMenu.Dispose(); recentMenu.Dispose(); menu.Dispose(); tip.Dispose(); headerFont.Dispose(); LocationLabel.Dispose();
         }
         base.Dispose(disposing);
     }

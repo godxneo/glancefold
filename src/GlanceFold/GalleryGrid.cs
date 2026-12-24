@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -15,6 +15,18 @@ internal static class UI
     public static readonly Color Muted = Color.FromArgb(80, 98, 117);
     public static readonly Color Accent = Color.FromArgb(195, 66, 39);
     public static readonly Color Background = Color.FromArgb(241, 244, 247);
+    public static Color Page = Color.White; // exact user background colour
+    // Text drawn on Page; flips light on dark backgrounds (pure black
+    // included) while controls on white surfaces keep Ink/Muted.
+    public static Color PageInk = Ink;
+    public static Color PageMuted = Muted;
+    public static void SetPage(Color page)
+    {
+        Page = page;
+        bool dark = UiPrefs.IsDark(page);
+        PageInk = dark ? Color.FromArgb(238,243,248) : Ink;
+        PageMuted = dark ? Color.FromArgb(170,184,198) : Muted;
+    }
     public const TextFormatFlags Text = TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis |
         TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.PreserveGraphicsClipping;
     public static Button Button(string text, int min = 70)
@@ -51,8 +63,12 @@ internal sealed partial class GalleryGrid : Control
     int pitch => Details ? ListWidth : UI.Px((int)Math.Round(280 * Factor));
     int picHeight => UI.Px((int)Math.Round(148 * Factor));
     int defaultRow => Details ? ListHeight : picHeight + 2*gap + captions.Minimum;
-    int ThumbW => Details ? UI.Px(68) : Math.Max(262, pitch - 2 * gap);
-    int ThumbH => Details ? UI.Px(38) : Math.Max(148, picHeight);
+    // Details thumbnails by view-size tier; the two largest tiers are
+    // 180x120 (large) and 220x140 (extra large), smaller tiers unchanged.
+    internal static readonly int[] DetailThumbW={40,58,80,180,220};
+    internal static readonly int[] DetailThumbH={24,36,50,120,140};
+    internal int ThumbW => Details ? UI.Px(DetailThumbW[cardSize]) : Math.Max(262, pitch - 2 * gap);
+    internal int ThumbH => Details ? UI.Px(DetailThumbH[cardSize]) : Math.Max(148, picHeight);
     internal int CardSizeIndex => cardSize;
     internal int CacheLimit => Math.Max(1, Math.Min(1024, (int)(((long)Budget << 20) / Math.Max(1L, 4L * ThumbW * ThumbH))));
 
@@ -65,7 +81,15 @@ internal sealed partial class GalleryGrid : Control
     readonly HashSet<Entry> wantedSet = new();
     List<Entry> items = new();
     string message = "";
-    bool showSource, adjusting, stopped, scheduled;
+    bool showSource, adjusting, stopped, scheduled, backgroundPaused;
+    internal bool BackgroundPaused => backgroundPaused;
+    // Tray-hidden: start no new thumbnail work; resume pumps the wanted set.
+    internal void SetBackgroundPaused(bool paused)
+    {
+        if(backgroundPaused==paused)return;
+        backgroundPaused=paused;
+        if(!paused && !stopped && IsHandleCreated)Pump();
+    }
     Entry hover, pressed, selected;
     ViewPosition pending, resizePosition;
     Entry zoomItem;
@@ -89,7 +113,7 @@ internal sealed partial class GalleryGrid : Control
         settle.Tick+=(_,_)=>{settle.Stop();fastScrolling=false;Pump();};
         DoubleBuffered = true;
         BackColor = UI.Background;
-        SetStyle(ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+        SetStyle(ControlStyles.ResizeRedraw | ControlStyles.Selectable | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
         TabStop = true;
         Controls.Add(scroll);
         scroll.ValueChanged += (_, _) =>
@@ -160,13 +184,12 @@ internal sealed partial class GalleryGrid : Control
 
     public void SetCardSize(int index, bool notify = false, Point? anchorPoint = null)
     {
-        if(Details)return;
         index = Math.Max(0, Math.Min(CardFactors.Length - 1, index));
         if (!anchorPoint.HasValue) zoomItem = null;
         if (index == cardSize) return;
         StopGesture();
         ViewPosition anchor = CapturePosition();
-        if (items.Count > 0 && anchorPoint.HasValue)
+        if (!Details && items.Count > 0 && anchorPoint.HasValue)
         {
             Point p = anchorPoint.Value;
             int now = Environment.TickCount;
@@ -359,7 +382,7 @@ internal sealed partial class GalleryGrid : Control
 
     void Pump()
     {
-        if (stopped) return;
+        if (stopped || backgroundPaused) return;
         foreach (var item in wanted)
         {
             if (running.Count >= (fastScrolling ? 2 : 4)) return;
@@ -413,7 +436,7 @@ internal sealed partial class GalleryGrid : Control
         if (items.Count == 0)
         {
             TextRenderer.DrawText(e.Graphics, message, Font, Rectangle.Inflate(ClientRectangle, -gap, -gap),
-                UI.Muted, TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+                UI.PageMuted, TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
             return;
         }
         for (int i = FirstVisibleIndex; i < items.Count; i++)
@@ -439,7 +462,7 @@ internal sealed partial class GalleryGrid : Control
     void PaintCard(Graphics g, Rectangle r, Entry item)
     {
         if(Details){PaintDetail(g,r,item);return;}
-        g.FillRectangle(Brushes.White, r);
+        using(var cardBg=new SolidBrush(UI.Page))g.FillRectangle(cardBg, r);
         var pic = new Rectangle(r.Left, r.Top, r.Width, picHeight);
         var bmp = Picture(item);
         if (bmp == null) CardIcon.Draw(g,pic,item);
@@ -456,14 +479,14 @@ internal sealed partial class GalleryGrid : Control
             g.FillRectangle(fade, pic);
         }
         var caption=captions.For(item);
-        caption.Draw(g,CaptionArea(r,caption),item.Hidden ? UI.Muted : UI.Ink);
+        caption.Draw(g,CaptionArea(r,caption),item.Hidden ? UI.PageMuted : UI.PageInk);
         string size = item.Info == null ? "…" : item.Info.Partial ? "—" : Stats.Format(item.Info.Bytes);
         var area=InfoArea(r);
         var detail=captions.Detail;
         int sizeWidth = TextRenderer.MeasureText(size, detail).Width + UI.Px(2);
         TextRenderer.DrawText(g, size, detail, area, UI.Accent, UI.Text | TextFormatFlags.Right);
         area.Width = Math.Max(1, area.Width - sizeWidth);
-        TextRenderer.DrawText(g, item.Tag(showSource), detail, area, UI.Muted, UI.Text);
+        TextRenderer.DrawText(g, item.Tag(showSource), detail, area, UI.PageMuted, UI.Text);
         PaintState(g,r,pic,item);
         if (item==hover || selection.Contains(item) || item==DropFolder)
         {
@@ -472,11 +495,23 @@ internal sealed partial class GalleryGrid : Control
         }
     }
 
+    // Hover changes repaint only the two affected cells. A full-window
+    // Invalidate on every card crossing redrew every thumbnail and read
+    // as jitter/flicker while moving the mouse across the grid.
+    void InvalidateCell(Entry item)
+    {
+        if(item==null)return;
+        int i=items.IndexOf(item);
+        if(i<0)return;
+        var r=Cell(i); r.Inflate(UI.Px(3),UI.Px(3));
+        Invalidate(r);
+    }
     void ClearHover()
     {
-        hover = null;
+        var old=hover; hover = null;
         tip.SetToolTip(this, null);
         Cursor = Cursors.Default;
+        InvalidateCell(old);
     }
     protected override void OnMouseMove(MouseEventArgs e)
     {
@@ -484,12 +519,12 @@ internal sealed partial class GalleryGrid : Control
         if(MoveGesture(e))return;
         var item = Hit(e.Location);
         if (hover == item) return;
-        hover = item;
+        var old=hover; hover = item;
         Cursor = item == null ? Cursors.Default : Cursors.Hand;
         tip.SetToolTip(this, item == null ? null : item.Path + Environment.NewLine + item.Tag(showSource));
-        Invalidate();
+        InvalidateCell(old); InvalidateCell(item);
     }
-    protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); ClearHover(); Invalidate(); }
+    protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); ClearHover(); }
     void ScrollTo(int y) => scroll.Value = Math.Max(0, Math.Min(y, scroll.Maximum - scroll.LargeChange + 1));
     protected override void OnMouseWheel(MouseEventArgs e)
     {

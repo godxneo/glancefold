@@ -51,11 +51,14 @@ internal static partial class GalleryTests
                             if(c.Bounds.IntersectsWith(d.Bounds))
                                 throw new Exception("overlap "+width+" "+i+" "+c.Text+"/"+d.Text+" "+c.Bounds+" "+d.Bounds);
                     }
-                    if(window.header.Controls.OfType<BarButton>().Single(b=>b.Symbol=="settings").Right!=window.searchBar.Right || window.languageLabel.Left!=window.searchBar.Left)
+                    var gear=window.header.Controls.OfType<BarButton>().Single(b=>b.Symbol=="settings");
+                    if(gear.Left<window.searchBar.Right || window.Language.Right!=gear.Right || window.languageLabel.Right>window.Language.Left)
                         throw new Exception("right column mismatch");
                     if (controls.Where(c=>c is BarButton || c is BarCombo || c is SearchField || c is BreadcrumbField)
                         .Any(c=>c.Height!=window.Sort.Height))
                         throw new Exception("height mismatch "+width+" "+scale);
+                    if(window.FilterChips.Any(chip=>!window.FilterBar.ClientRectangle.Contains(chip.Bounds)))
+                        throw new Exception("filter clipped "+width+" "+i+" "+scale);
                     if(window.Search.Width<=20 || window.Grid.Height<=0) throw new Exception("bad size");
                     if (i==0 && width==1280) Snapshot(window.header,"system-"+(int)(scale*100));
                     if(i==1 && (width==650 || width==1280 || width==3440) || (i==7 && width==650))

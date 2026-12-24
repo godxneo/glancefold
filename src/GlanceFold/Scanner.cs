@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -173,6 +173,14 @@ internal static class Scanner
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var source = Image.FromStream(stream, false, false);
+            // Phone photos carry EXIF orientation; cards must honour it
+            // like the preview does, before any size maths.
+            if (source.PropertyIdList.Contains(274))
+            {
+                var flags = new[] { 0, 0, 4, 2, 6, 5, 1, 7, 3 };
+                int orientation = source.GetPropertyItem(274).Value[0];
+                if (orientation < flags.Length) source.RotateFlip((RotateFlipType)flags[orientation]);
+            }
             // Keep all edges of custom artwork and square logos. Normal photos still fill the card.
             bool named=folder && Priority.Contains(Path.GetFileNameWithoutExtension(path),Paths.Compare);
             bool square=Math.Abs(source.Width-source.Height)<=Math.Max(source.Width,source.Height)*0.10;
@@ -199,4 +207,41 @@ internal static class Scanner
             return null; // GDI+ may report a malformed image as OutOfMemoryException.
         }
     }
+}
+
+// Folder-size cache: details list shows the last measured size at once on
+// rescan while the background recount runs; entries expire after 10
+// minutes so a stale total is never presented for long. Thread-safe.
+internal sealed class FolderStatsCache
+{
+    internal const int Cap = 2000;
+    static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);
+    readonly object gate = new object();
+    readonly Dictionary<string, (DateTime At, Stats Info)> map =
+        new Dictionary<string, (DateTime, Stats)>(Paths.Compare);
+    readonly Queue<string> order = new Queue<string>();
+
+    internal Stats TryGet(string path) => TryGet(path, DateTime.UtcNow);
+    internal Stats TryGet(string path, DateTime now)
+    {
+        if (path == null) return null;
+        lock (gate)
+        {
+            if (!map.TryGetValue(path, out var hit)) return null;
+            if (now - hit.At > Ttl) { map.Remove(path); return null; }
+            return new Stats { Bytes = hit.Info.Bytes, Count = hit.Info.Count, Partial = hit.Info.Partial };
+        }
+    }
+    internal void Set(string path, Stats info) => Set(path, info, DateTime.UtcNow);
+    internal void Set(string path, Stats info, DateTime now)
+    {
+        if (path == null || info == null) return;
+        lock (gate)
+        {
+            if (!map.ContainsKey(path)) order.Enqueue(path);
+            map[path] = (now, new Stats { Bytes = info.Bytes, Count = info.Count, Partial = info.Partial });
+            while (map.Count > Cap && order.Count > 0) map.Remove(order.Dequeue());
+        }
+    }
+    internal int Count { get { lock (gate) return map.Count; } }
 }

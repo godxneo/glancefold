@@ -1,4 +1,41 @@
-﻿Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+﻿Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
+PASS ui prefs parse
+PASS column widths clamped
+PASS bad ui prefs fall back to defaults
+PASS ui prefs roundtrip
+PASS background colour roundtrip
+PASS v2 prefs migrate, background default
+PASS dark custom background lightened for contrast
+PASS light background unchanged
+PASS bad colour records skipped individually
+PASS colour lookup is case-insensitive
+PASS colour follows renamed folder
+PASS colours roundtrip
+PASS black accent tints light, text stays readable
+PASS auto name column is compact on wide windows
+PASS columns end early, spare space stays right
+PASS manual width wins over automatic
+PASS narrow window compresses columns
+PASS compression keeps name usable
+PASS restore automatic widths
+PASS clean header: small gray arrow, no underline or pink tint
+PASS sort column moves to size
+PASS type filter counts
+PASS type filter matches images and documents
+PASS programs/other only under all
+PASS type filter preserved in tab history state
+PASS session roundtrip
+PASS session corrupt lines skipped and clamped
+PASS bad session means no session
+PASS session capture excludes temporary
+PASS session capture active index
+PASS ui prefs v1 restore defaults on
+PASS ui prefs v2 restore off roundtrip
+PASS session persisted atomically
+PASS startup restores session over folders.txt
+PASS offline session tab retained
+PASS copy paths multi-select multi-line
+PASS restore disabled falls back to folders.txt
 PASS existing user starts with cards and no bookmarks
 PASS star persists current folder
 PASS aggregate view cannot be bookmarked
@@ -16,6 +53,8 @@ PASS one item per row and full row hit testing
 PASS list uses only small visible previews and neighbors
 PASS return to sharp cards at item 101
 PASS rapid swaps keep selection visible and original card size
+PASS view size works in details: row height grows
+PASS view size works in details: row height shrinks
 PASS Enter first reveals offscreen list selection
 PASS last list item accessible
 PASS column first direction 0
@@ -47,8 +86,15 @@ PASS narrow details in ru
 PASS overflow bookmarks and case-insensitive deduplication
 PASS offline bookmark preserved
 PASS offline bookmark can reconnect
-TOTAL PASS 48
-Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+PASS image chip filters current directory with counts
+PASS search text and type filter combine
+PASS Alt+6 documents chip, no match under search
+PASS documents remain after clearing search
+PASS type filter is per tab
+PASS returning restores tab filter
+PASS Escape clears type filter
+TOTAL PASS 94
+Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
 PASS startup opt-in only
 PASS startup exact quoted Unicode path
 PASS startup idempotent
@@ -61,6 +107,8 @@ PASS read denied is recoverable
 PASS write denied is recoverable
 PASS length limit including quotes
 PASS settings layout and legacy format zh
+PASS six background swatches
+PASS custom swatch label and color
 PASS change cooldown without resetting cache
 PASS settings layout and legacy format en
 PASS settings layout and legacy format ja
@@ -138,8 +186,8 @@ PASS keyboard and pointer share the same gate
 PASS autorepeat Enter ignored
 PASS actions fit a compact Chinese window
 PASS tab switch drops old selection
-TOTAL PASS 89
-Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+TOTAL PASS 91
+Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
 PASS startup and folders-first listing
 PASS offline entry kept at startup
 PASS literal ampersand
@@ -218,7 +266,7 @@ PASS unavailable is incomplete
 PASS statistics honor cancellation
 PASS launch confirmation categories
 TOTAL PASS 77
-Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
 PASS first row offset survives back
 PASS resize with previous row visible 0
 PASS back with previous row visible 0
@@ -240,7 +288,7 @@ PASS switch away during async refresh
 PASS two fast zoom steps preserve initial target
 PASS manual scroll ends a zoom sequence
 TOTAL PASS 20
-Testing GlanceFold, Version=1.10.0.0, Culture=neutral, PublicKeyToken=null
+Testing GlanceFold, Version=1.11.0.0, Culture=neutral, PublicKeyToken=null
 PASS full names at scale 1 size 0 (max 23 lines)
 PASS full names at scale 1 size 1 (max 18 lines)
 PASS full names at scale 1 size 2 (max 15 lines)

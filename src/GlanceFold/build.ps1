@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param([string]$Compiler, [switch]$Test)
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
@@ -14,7 +14,7 @@ try {
     [void][IO.Directory]::CreateDirectory($out)
     $flags = @('/nologo','/optimize+','/deterministic+','/langversion:10','/warnaserror+','/codepage:65001',
         '/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/win32icon:GlanceFold.ico','/win32manifest:app.manifest')
-    & $Compiler @flags /target:winexe "/out:$out\GlanceFold.exe" Program.cs Languages.cs Scanner.cs ShellThumb.cs MainForm.cs Tabs.cs GalleryGrid.cs HeaderControls.cs CardCaptions.cs Selection.cs Interaction.cs Preferences.cs FileActions.cs FileJobs.cs ImagePreview.cs StartupOption.cs CardIcon.cs Library.cs Details.cs
+    & $Compiler @flags /target:winexe "/out:$out\GlanceFold.exe" Program.cs Languages.cs Scanner.cs ShellThumb.cs MainForm.cs Tabs.cs GalleryGrid.cs HeaderControls.cs CardCaptions.cs Selection.cs Interaction.cs Preferences.cs FileActions.cs FileJobs.cs ImagePreview.cs StartupOption.cs CardIcon.cs Library.cs Details.cs Appearance.cs TypeFilter.cs Session.cs Tray.cs
     if ($LASTEXITCODE) { throw 'Build failed.' }
     Copy-Item -LiteralPath 'GlanceFold.exe.config','README.txt','LICENSE.txt' -Destination $out
     if ($Test) {
@@ -22,7 +22,7 @@ try {
         [void][IO.Directory]::CreateDirectory($qa)
         Copy-Item -LiteralPath "$out\GlanceFold.exe" -Destination $qa
         Copy-Item -LiteralPath 'GlanceFold.exe.config' -Destination "$qa\GalleryTests.exe.config"
-        & $Compiler @flags /target:exe "/out:$qa\GalleryTests.exe" "/r:$qa\GlanceFold.exe" tests\GalleryTests.cs tests\NavigationTests.cs tests\Features.cs tests\CaptionTests.cs tests\ManagerTests.cs tests\FeedbackTests.cs tests\LibraryTests.cs
+        & $Compiler @flags /target:exe "/out:$qa\GalleryTests.exe" "/r:$qa\GlanceFold.exe" tests\GalleryTests.cs tests\NavigationTests.cs tests\Features.cs tests\CaptionTests.cs tests\ManagerTests.cs tests\FeedbackTests.cs tests\LibraryTests.cs tests\AppearanceTests.cs tests\SessionTests.cs
         if ($LASTEXITCODE) { throw 'Test build failed.' }
         & "$qa\GalleryTests.exe" --library
         if ($LASTEXITCODE) { throw 'Library tests failed.' }

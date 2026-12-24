@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,9 +13,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("GlanceFold")]
 [assembly: AssemblyProduct("GlanceFold")]
 [assembly: AssemblyCompany("GlanceFold")]
-[assembly: AssemblyVersion("1.10.0.0")]
-[assembly: AssemblyFileVersion("1.10.0.0")]
-[assembly: AssemblyInformationalVersion("1.10.0")]
+[assembly: AssemblyVersion("1.12.0.0")]
+[assembly: AssemblyFileVersion("1.12.0.0")]
+[assembly: AssemblyInformationalVersion("1.12.0")]
 [assembly: InternalsVisibleTo("GalleryTests")]
 
 namespace GlanceFold;
@@ -48,8 +48,72 @@ internal static class Program
             MessageBox.Show(e.Exception.Message, "GlanceFold", MessageBoxButtons.OK, MessageBoxIcon.Error);
         var store = new Settings(settingsDir);
         string start = args.Length > 0 ? Paths.Normalize(args[0]) : null;
+        // Duplicate-launch guard, scoped to this exe copy so a candidate
+        // build can still run beside the published one for comparison.
+        // A second launch signals the first (restoring it from the tray)
+        // and passes any folder argument through a small request file.
+        string key = SingleInstance.Key(Application.ExecutablePath);
+        using var mutex = new Mutex(true, "Local\\GlanceFold." + key, out bool first);
+        if (!first)
+        {
+            try
+            {
+                if (start != null)
+                {
+                    Directory.CreateDirectory(settingsDir);
+                    File.WriteAllText(Path.Combine(settingsDir, "show-request-" + key + ".txt"), start);
+                }
+                using var signal = EventWaitHandle.OpenExisting("Local\\GlanceFold.Show." + key);
+                signal.Set();
+            }
+            catch (Exception ex) when (Scanner.IsFileError(ex) || ex is WaitHandleCannotBeOpenedException) { }
+            return;
+        }
+        using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset,
+            "Local\\GlanceFold.Show." + key);
         using var form = new MainForm(store, start);
+        var watcher = new Thread(() =>
+        {
+            while (showSignal.WaitOne())
+            {
+                string request = null;
+                try
+                {
+                    string file = Path.Combine(settingsDir, "show-request-" + key + ".txt");
+                    if (File.Exists(file)) { request = Paths.Normalize(File.ReadAllText(file)); File.Delete(file); }
+                }
+                catch (Exception ex) when (Scanner.IsFileError(ex)) { }
+                try { form.BeginInvoke(new Action(() => form.RestoreFromTray(request))); }
+                catch (Exception ex) when (ex is InvalidOperationException || ex is ObjectDisposedException) { return; }
+            }
+        }) { IsBackground = true, Name = "GlanceFold.ShowWatcher" };
+        watcher.Start();
         Application.Run(form);
+    }
+}
+
+internal static class SingleInstance
+{
+    // Stable per-exe-copy key (FNV-1a of the normalized path plus the
+    // exe's write time). Including the stamp means an updated exe
+    // dropped over the old one starts fresh instead of the guard
+    // resurrecting the previous build still hidden in the tray --
+    // which also kept serving its old in-memory thumbnails.
+    internal static string Key(string exePath)
+    {
+        string path = (exePath ?? "").Trim().ToLowerInvariant();
+        long stamp = 0;
+        try { stamp = File.GetLastWriteTimeUtc(exePath).Ticks; }
+        catch (Exception ex) when (ex is IOException || ex is ArgumentException
+            || ex is NotSupportedException || ex is System.Security.SecurityException) { }
+        return Key(path, stamp);
+    }
+    internal static string Key(string exePath, long stamp)
+    {
+        string path = (exePath ?? "").Trim().ToLowerInvariant() + "|" + stamp;
+        uint hash = 2166136261u;
+        foreach (char c in path) { hash ^= c; hash *= 16777619u; }
+        return hash.ToString("x8");
     }
 }
 
@@ -142,6 +206,36 @@ internal sealed class Settings
         catch(DirectoryNotFoundException){return new List<string>();}
     }
     internal void SaveBookmarks(IEnumerable<string> paths)=>Write("bookmarks.txt",string.Join(Environment.NewLine,paths));
+    internal UiPrefs ReadUi()
+    {
+        try {return UiPrefs.Parse(File.ReadAllText(Path.Combine(directory,"ui-prefs.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new UiPrefs();}
+    }
+    internal void SaveUi(UiPrefs ui)=>Write("ui-prefs.txt",ui.Encode());
+    internal TabColors ReadColors()
+    {
+        try {return TabColors.Parse(File.ReadAllLines(Path.Combine(directory,"tab-colors.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new TabColors();}
+    }
+    internal void SaveColors(TabColors colors)=>Write("tab-colors.txt",colors.Encode());
+    internal AliasMap ReadAliases()
+    {
+        try {return AliasMap.Parse(File.ReadAllLines(Path.Combine(directory,"aliases.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new AliasMap();}
+    }
+    internal void SaveAliases(AliasMap aliases)=>Write("aliases.txt",aliases.Encode());
+    internal List<string> ReadRecent()
+    {
+        try {return RecentList.Parse(File.ReadAllLines(Path.Combine(directory,"recent.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new List<string>();}
+    }
+    internal void SaveRecent(IEnumerable<string> paths)=>Write("recent.txt",string.Join(Environment.NewLine,paths));
+    internal SessionData ReadSession()
+    {
+        try {return SessionData.Parse(File.ReadAllLines(Path.Combine(directory,"session.txt")));}
+        catch(Exception e) when(Scanner.IsFileError(e)) {return new SessionData();}
+    }
+    internal void SaveSession(SessionData session)=>Write("session.txt",session.Encode());
 
     public List<string> ReadFolders()
     {
@@ -198,6 +292,7 @@ internal sealed class TabState
     readonly string query;
     internal void Remap(Func<string,string> map)=>path=map(path);
     readonly int sort;
+    readonly int typeFilter;
     readonly ViewPosition position;
 
     public TabState(Tab tab)
@@ -205,6 +300,7 @@ internal sealed class TabState
         path = tab.Current;
         query = tab.Query;
         sort = tab.Sort;
+        typeFilter = tab.TypeFilter;
         position = tab.Position;
     }
 
@@ -213,6 +309,7 @@ internal sealed class TabState
         tab.Current = path;
         tab.Query = query;
         tab.Sort = sort;
+        tab.TypeFilter = typeFilter;
         tab.Position = position;
     }
 }
@@ -227,9 +324,12 @@ internal sealed class Tab
     public readonly List<Entry> Items = new();
     public CancellationTokenSource Job;
     public bool Scanning, Calculating, Partial, Temporary;
+    public bool Slow;
+    public int ScanStart;
     public string Error;
     public string Query = "";
     public int Sort;
+    public int TypeFilter;
     public ViewPosition Position;
     public Tab(string path) { Current = Origin = path; }
 }

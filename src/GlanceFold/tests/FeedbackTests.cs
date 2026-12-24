@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -62,6 +63,50 @@ internal static partial class GalleryTests
                 && result().Encode()==prefs.Encode(),"settings layout and legacy format "+lang);
             if(lang=="zh")
             {
+                var palette=Desc(f).OfType<SwatchCombo>().Single();
+                Check(palette.Items.Count==7 && palette.Items.Cast<SwatchItem>().Take(6).Select(i=>i.Color.ToArgb()).SequenceEqual(UiPrefs.BgPresets),"six background swatches");
+                var initial=new UiPrefs{BgArgb=unchecked((int)0xFFE3DBFE)};
+                using var custom=Dialogs.SettingsForm(prefs,edited,out _,initial,out var uiResult);
+                var chooser=Desc(custom).OfType<SwatchCombo>().Single();
+                Check(chooser.SelectedIndex==6 && chooser.SelectedItem is SwatchItem sw && sw.Name.Contains("#E3DBFE") && sw.Color.ToArgb()==initial.BgArgb && uiResult().BgArgb==initial.BgArgb,"custom swatch label and color");
+                // Background live preview: preset selection previews at
+                // once, Cancel restores the original, OK keeps the preview.
+                var previews=new List<int>();
+                using(var pf=Dialogs.SettingsForm(prefs,edited,out _,new UiPrefs{BgArgb=UiPrefs.BgPresets[3]},out var previewUi,a=>previews.Add(a)))
+                {
+                    pf.TopLevel=false;host.Controls.Add(pf);pf.Visible=true;Pump(15);
+                    Desc(pf).OfType<SwatchCombo>().Single().SelectedIndex=2;
+                    Check(previews.Count>0&&previews[previews.Count-1]==UiPrefs.BgPresets[2]
+                        &&previewUi().BgArgb==UiPrefs.BgPresets[2],"background preset live preview");
+                    pf.DialogResult=DialogResult.Cancel;pf.Close();
+                    Check(previews[previews.Count-1]==UiPrefs.BgPresets[3],"settings cancel restores background preview");
+                }
+                previews.Clear();
+                using(var pf=Dialogs.SettingsForm(prefs,edited,out _,new UiPrefs{BgArgb=UiPrefs.BgPresets[3]},out var okUi,a=>previews.Add(a)))
+                {
+                    pf.TopLevel=false;host.Controls.Add(pf);pf.Visible=true;Pump(15);
+                    Desc(pf).OfType<SwatchCombo>().Single().SelectedIndex=5;
+                    pf.DialogResult=DialogResult.OK;pf.Close();
+                    Check(previews[previews.Count-1]==UiPrefs.BgPresets[5]
+                        &&okUi().BgArgb==UiPrefs.BgPresets[5],"settings OK keeps previewed background");
+                }
+                var closeBox=Desc(f).OfType<ComboBox>().Single(c=>c.Name=="CloseAction");
+                Check(closeBox.Items.Count==2 && closeBox.SelectedIndex==0 && Inside(f,closeBox),
+                    "close action defaults to exit");
+                using(var cf=Dialogs.SettingsForm(prefs,edited,out _,new UiPrefs{CloseToTray=true},out var closeUi))
+                {
+                    var combo=Desc(cf).OfType<ComboBox>().Single(c=>c.Name=="CloseAction");
+                    Check(combo.SelectedIndex==1 && closeUi().CloseToTray, "close action tray selection");
+                    combo.SelectedIndex=0;
+                    Check(!closeUi().CloseToTray, "close action back to exit");
+                }
+                var hotkeyButton=Desc(f).OfType<Button>().Single(c=>c.Name=="Hotkey");
+                var hotkeyOff=Desc(f).OfType<Button>().Single(c=>c.Name=="HotkeyOff");
+                Check(hotkeyButton.Text==W.Get("hotkeySet") && Inside(f,hotkeyButton)
+                    && hotkeyOff.Text==W.Get("hotkeyOff") && !hotkeyOff.Enabled
+                    && Inside(f,hotkeyOff)
+                    && Desc(f).OfType<Button>().Count(c=>c.Text==W.Get("hotkeyOff"))==1,
+                    "hotkey unset by default, one disable button only");
                 Snapshot(f,"settings-zh");
                 var list=Desc(f).OfType<ComboBox>().Single(x=>x.Items.Count==10);
                 list.SelectedIndex=9;
