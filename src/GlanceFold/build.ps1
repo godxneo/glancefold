@@ -14,7 +14,7 @@ try {
     [void][IO.Directory]::CreateDirectory($out)
     $flags = @('/nologo','/optimize+','/deterministic+','/langversion:10','/warnaserror+','/codepage:65001',
         '/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/win32icon:GlanceFold.ico','/win32manifest:app.manifest')
-    & $Compiler @flags /target:winexe "/out:$out\GlanceFold.exe" Program.cs Languages.cs Scanner.cs ShellThumb.cs MainForm.cs Tabs.cs GalleryGrid.cs HeaderControls.cs CardCaptions.cs Selection.cs Interaction.cs Preferences.cs FileActions.cs FileJobs.cs ImagePreview.cs StartupOption.cs CardIcon.cs Library.cs Details.cs Appearance.cs TypeFilter.cs Session.cs Tray.cs
+    & $Compiler @flags /target:winexe "/out:$out\GlanceFold.exe" Program.cs Languages.cs Scanner.cs ShellThumb.cs MainForm.cs Tabs.cs GalleryGrid.cs HeaderControls.cs CardCaptions.cs Selection.cs Interaction.cs Preferences.cs FileActions.cs FileJobs.cs ImagePreview.cs StartupOption.cs CardIcon.cs Library.cs Details.cs Appearance.cs TypeFilter.cs Session.cs Tray.cs ShellMenu.cs
     if ($LASTEXITCODE) { throw 'Build failed.' }
     Copy-Item -LiteralPath 'GlanceFold.exe.config','README.txt','LICENSE.txt' -Destination $out
     if ($Test) {

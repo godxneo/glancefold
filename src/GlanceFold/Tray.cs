@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace GlanceFold;
 
-// Close-to-tray (v1.12.0, opt-in; default closing still exits). Logic only:
+// Close-to-tray (v1.12.0; default, exit selectable in settings). Logic only:
 // the tray uses the existing app icon and a plain system menu, no drawing.
 // While hidden, tab scans are cancelled (items kept) and thumbnail prefetch
 // is paused; both resume on show. Session is saved on hide and on exit.
@@ -91,7 +91,9 @@ internal sealed partial class MainForm
         if (!Ui.TrayHintShown)
         {
             Ui.TrayHintShown = true;
-            Save("ui-prefs.txt", () => store.SaveUi(Ui));
+            // Persist silently: a write-warning dialog must not pop up
+            // over the desktop while the window is hidden in the tray.
+            try { store.SaveUi(Ui); } catch (Exception) { }
             try { tray.ShowBalloonTip(3000, "GlanceFold", W.Get("trayHint"), ToolTipIcon.Info); }
             catch (Exception) { /* balloon is a hint, never fatal */ }
         }
@@ -178,6 +180,9 @@ internal sealed partial class MainForm
 
     protected override void WndProc(ref Message m)
     {
+        // Owner-drawn shell submenus (e.g. native "Open with") need these
+        // forwarded to IContextMenu2/3 while the native menu is showing.
+        if (ShellMenu.HandleMessage(ref m)) return;
         if (m.Msg == WmHotkey && m.WParam.ToInt32() == HotkeyId)
         { ToggleFromHotkey(); return; }
         base.WndProc(ref m);

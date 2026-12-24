@@ -2,7 +2,7 @@
 
 **Your folders, at a glance — browse Windows folders as a visual card wall, with browser-style tabs.**
 
-GlanceFold is a tiny, portable Windows app (a single ~315 KB executable, no
+GlanceFold is a tiny, portable Windows app (a single ~325 KB executable, no
 installer, no account, no network) that turns any folder — even a whole drive —
 into a wall of cover cards. Pick several folders and each one gets its own tab,
 so your games, videos and project folders stay separate instead of mixed
@@ -10,21 +10,25 @@ together. Since v1.9.0 you can also manage files right in the card view.
 
 > 中文说明见下方 · 日本語の説明は下にあります
 
-![GlanceFold v1.11.0](docs/screenshot.png)
+![GlanceFold v1.12.0](docs/screenshot.png)
 
 ## What's new in v1.12.0
 
-Optional minimize-to-tray on close (default: exit; enable in Settings),
-a custom global show/hide hotkey (off by default — set your own key),
-recent folders, tab aliases and cached folder sizes. Also fixes
-upside-down video/image thumbnails from v1.11.0, hover flicker and
-pure-black backgrounds not persisting. Thanks to cngcb （西风） for the
-tray suggestion.
+Closing the window now minimizes to the system tray by default (first
+time shows a balloon hint; switch to exit in Settings if you prefer),
+right-click uses the native Windows shell menu — including "Open with"
+with all your registered players and shell extensions — with a background
+warm-up so the first right-click is fast. Also a custom global show/hide
+hotkey (off by default — set your own key), recent folders, tab aliases
+and cached folder sizes, plus fixes for upside-down video/image
+thumbnails from v1.11.0, hover flicker and pure-black backgrounds not
+persisting. Thanks to cngcb （西风） for the tray suggestion.
 
-v1.12.0 新增可选的关闭最小化到托盘（默认退出，设置里开启）、自定义
-全局显隐快捷键（默认关闭，自己设键）、最近文件夹、标签别名和文件夹
-大小缓存；修复 v1.11.0 视频/图片封面倒置、悬停颤动和纯黑背景重启
-变灰。
+v1.12.0 关闭窗口默认最小化到托盘（首次气泡提示，设置里可改退出）、
+右键改用 Windows 原生菜单（含「打开方式」全部播放器与 shell 扩展，
+后台预热使第一次右键也快）、自定义全局显隐快捷键（默认关闭，自己设键）、
+最近文件夹、标签别名和文件夹大小缓存；修复 v1.11.0 视频/图片封面倒置、
+悬停颤动和纯黑背景重启变灰。
 
 v1.11.0 added a bookmark bar with colours, type filter, session restore,
 compact/draggable detail columns and background colour customization.
@@ -64,8 +68,8 @@ Switch between games, movies, albums and design projects. Double-click a folder 
   folder to use it as the cover; otherwise the first image inside is used.
   Videos, PDFs and programs use the Windows shell thumbnail.
 - **File management in the card view** — copy, cut, paste, rename, new folder,
-  properties and move to Recycle Bin from the bottom action bar or context
-  menu. Ctrl-click, Shift-range, drag-to-select on empty space and Ctrl+A,
+  properties and move to Recycle Bin from the bottom action bar; right-click
+  opens the native Windows shell menu ("Open with", shell extensions). Ctrl-click, Shift-range, drag-to-select on empty space and Ctrl+A,
   with selection count and total size. Drag between folders and tabs to
   organize (Ctrl = copy, confirm on drop); name conflicts can keep both, skip,
   or let Windows ask. Progress is shown and operations can be cancelled.
@@ -108,7 +112,7 @@ Switch between games, movies, albums and design projects. Double-click a folder 
 
 ## Download
 
-Grab `GlanceFold-1.9.0-Windows.zip` from the
+Grab `GlanceFold-1.12.0-Windows.zip` from the
 [latest release](https://github.com/godxneo/glancefold/releases/latest),
 unzip it to a new folder (quit the old version first when upgrading; your
 settings carry over), and double-click `GlanceFold.exe`. Windows 10/11
@@ -157,7 +161,7 @@ Thank you!
 
 **把 Windows 文件夹变成封面卡片墙，像浏览器一样用标签页浏览，现在还能直接管理文件。**
 
-GlanceFold 是一个极小的绿色软件（单个 exe 约 315KB，不用安装、不用注册、
+GlanceFold 是一个极小的绿色软件（单个 exe 约 325KB，不用安装、不用注册、
 不联网），把任意文件夹——甚至整个硬盘——显示成封面卡片墙。选多个文件夹时
 每个文件夹一个标签页，游戏、视频、项目各看各的，不会混在一起。
 
@@ -178,7 +182,7 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 315KB，不用安装�
 - 封面：子文件夹里放 `cover.jpg`（或 `poster.jpg` / `封面.jpg`）即为封面，
   没放自动用第一张图片；视频/PDF/程序用 Windows 缩略图
 - 文件管理：底部操作栏和右键菜单支持复制、剪切、粘贴、重命名、新建文件夹、
-  属性、移到回收站；Ctrl 点选、Shift 连选、空白处拖动框选、Ctrl+A 全选，
+  属性、移到回收站；右键为 Windows 原生菜单（含「打开方式」）；Ctrl 点选、Shift 连选、空白处拖动框选、Ctrl+A 全选，
   显示选中数量和总大小；跨文件夹、跨标签拖放整理（按 Ctrl 改复制），
   重名可保留两者/跳过/交 Windows 询问，操作有进度可取消
 - 防误开：默认单击选中、双击打开（设置里可改回单击打开）；慢启动文件
@@ -196,7 +200,7 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 315KB，不用安装�
 - 隐私：完全离线，无遥测，只在 `%AppData%\GlanceFold` 存几个小设置文件
 
 下载 [最新 Release](https://github.com/godxneo/glancefold/releases/latest) 里的
-`GlanceFold-1.9.0-Windows.zip`，解压到新目录双击 `GlanceFold.exe` 即可
+`GlanceFold-1.12.0-Windows.zip`，解压到新目录双击 `GlanceFold.exe` 即可
 （升级前先退出旧版，设置会自动沿用；Windows 10/11 自带 .NET Framework 4.8）。
 
 exe 暂无数字签名，首次运行 SmartScreen 可能拦截，点「更多信息 → 仍要运行」。
@@ -211,14 +215,14 @@ GlanceFold 免费开源。如果它帮你把文件夹整理得更顺眼，
 **Windows のフォルダを表紙カードの壁として、ブラウザのようなタブで閲覧。カード表示のままファイル管理もできます。**
 
 GlanceFold は、インストール不要・登録不要・オフラインで動く
-小さな Windows アプリ（exe 約315KB）です。フォルダやドライブ全体を
+小さな Windows アプリ（exe 約325KB）です。フォルダやドライブ全体を
 表紙カードの壁として表示し、複数のフォルダはタブごとに独立して
 閲覧できます。
 
 - 表紙：サブフォルダに `cover.jpg` を置くと表紙になります。
   なければ最初の画像、動画/PDF/プログラムは Windows のサムネイルを使用
 - ファイル管理：下部バーと右クリックメニューでコピー・切り取り・貼り付け・
-  名前変更・新規フォルダ・プロパティ・ごみ箱へ移動。Ctrl/Shift 選択、
+  名前変更・新規フォルダ・プロパティ・ごみ箱へ移動。右クリックは Windows 標準メニュー（「プログラムから開く」含む）。Ctrl/Shift 選択、
   ドラッグで範囲選択、Ctrl+A、タブ間のドラッグ＆ドロップ（Ctrl でコピー）、
   同名時の処理選択、進捗表示とキャンセルに対応
 - 誤操作防止：既定はクリックで選択、ダブルクリックで開く（設定で変更可）。
@@ -235,7 +239,7 @@ GlanceFold は、インストール不要・登録不要・オフラインで動
 - プライバシー：完全オフライン、テレメトリなし
 
 [最新リリース](https://github.com/godxneo/glancefold/releases/latest) から
-`GlanceFold-1.9.0-Windows.zip` をダウンロードし、展開して
+`GlanceFold-1.12.0-Windows.zip` をダウンロードし、展開して
 `GlanceFold.exe` をダブルクリックするだけです
 （Windows 10/11 には .NET Framework 4.8 が標準搭載）。
 

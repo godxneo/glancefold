@@ -43,8 +43,17 @@
 
 ## v1.12.0 托盘/快捷键/最近/别名
 
-- `Tray.cs`：关闭到托盘（默认关）、托盘菜单（打开/最近/退出）、隐藏暂停扫描与缩略图预取、全局快捷键注册（默认关，设置捕获任意组合，RegisterHotKey 失败即冲突提示并恢复旧注册）、WM_HOTKEY 显隐切换（忙碌/模态对话框时不隐藏）。
+- `Tray.cs`：关闭到托盘（默认开，设置可改退出；首次最小化气泡提示）、托盘菜单（打开/最近/退出）、隐藏暂停扫描与缩略图预取、全局快捷键注册（默认关，设置捕获任意组合，RegisterHotKey 失败即冲突提示并恢复旧注册）、WM_HOTKEY 显隐切换（忙碌/模态对话框时不隐藏）。
 - `Program.cs`：单实例守卫按 exe 路径区分，候选版可与已发布版并行对比；二次启动唤回窗口并传递文件夹参数。
-- `Appearance.cs`：ui-prefs v5（关闭行为/气泡提示/快捷键，旧文件默认退出+快捷键关）、AliasMap（aliases.txt）、RecentList（recent.txt，上限 15）、HotkeyName 校验/格式化。
+- `Appearance.cs`：ui-prefs v5（关闭行为/气泡提示/快捷键，无关闭字段的旧文件默认托盘、已存退出保留、快捷键关）、AliasMap（aliases.txt）、RecentList（recent.txt，上限 15）、HotkeyName 校验/格式化。
 - `Scanner.cs`：FolderStatsCache 10 分钟缓存，详细列表先显示缓存大小、后台重算；部分统计显示 ~ 近似值。
-- 测试新增：偏好迁移/快捷键校验、别名/最近/大小缓存纯逻辑、设置默认关闭项。Windows 实机仍需验收托盘、快捷键冲突、捕获手感。
+- 测试新增：偏好迁移/快捷键校验、别名/最近/大小缓存纯逻辑、设置默认托盘项。Windows 实机仍需验收托盘、快捷键冲突、捕获手感。
+
+## 原生右键菜单（替代自制「打开方式」）
+
+- `ShellMenu.cs`：右键文件/文件夹调用 shell 的 `IContextMenu`（`IShellFolder.GetUIObjectOf`），与资源管理器同一菜单对象，含原生「打开方式」子菜单、图标与全部 shell 扩展；Shift+右键传 `CMF_EXTENDEDVERBS`。同父目录多选走原生菜单；跨目录多选、空白处、文件任务忙碌时用自制菜单，原生菜单构建失败也回退自制菜单。
+- 菜单显示期间 `MainForm.WndProc` 把 `WM_INITMENUPOPUP/WM_DRAWITEM/WM_MEASUREITEM/WM_MENUCHAR` 转发给 `IContextMenu2/3`，否则「打开方式」等自绘子菜单为空。COM 接口全部扁平声明；PIDL/HMENU/RCW 在 finally 中释放。
+- 不传 `CMF_CANRENAME`（宿主无就地重命名编辑器），应用专属项（在标签打开/粘贴到此文件夹/预览/重命名/复制路径）附在原生菜单底部。原生 Open 打开程序前仍走应用的确认；delete/paste/第三方 verb 执行后刷新，cut 同步剪贴状态。
+- Windows 11 下第三方程序拿到的是经典完整菜单（相当于资源管理器「显示更多选项」的内容），Win11 紧凑新菜单的图标行是资源管理器专属、不对外开放。
+- 启动后约 2 秒在低优先级 STA 后台线程预热一次原生菜单（优先取已扫描到的视频/文件样本，`QueryContextMenu` 后立即销毁、不显示），使第一次右键不必等待 shell 扩展加载；真实菜单构建后不再预热。预热与显示共用同一构建/释放路径，COM/PIDL/HMENU 在构建线程释放。
+- 自查修复：原生 delete 遵循「移到回收站前询问」设置、runas 打开程序遵循启动确认；文件任务忙碌时右键只提示忙碌不再打开可操作菜单；原生命令后立即刷新并在 900ms 后再刷新一次（异步 shell 操作）；重复启动监听在窗口 Shown 前即有句柄；托盘气泡标记静默保存，不在隐藏时弹写盘警告。

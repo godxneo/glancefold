@@ -49,13 +49,16 @@ internal static partial class GalleryTests
         Check(UiPrefs.Parse("1,0,0,0,0,0,0,0").RestoreSession, "ui prefs v1 restore defaults on");
         var ui = new UiPrefs { RestoreSession = false };
         Check(!UiPrefs.Parse(ui.Encode()).RestoreSession, "ui prefs v2 restore off roundtrip");
-        // Close-to-tray (v1.12.0): old files default to exit; v4 roundtrips;
-        // a truncated 11-field file falls back instead of half-applying.
-        Check(!UiPrefs.Parse("3,0,0,0,0,0,0,0,1,0").CloseToTray, "ui prefs v3 close defaults to exit");
+        // Close-to-tray (v1.12.0): unset/old files default to tray; a stored
+        // 0 (explicit exit) is preserved; v4 roundtrips; a truncated
+        // 11-field file falls back to defaults instead of half-applying.
+        Check(new UiPrefs().CloseToTray, "close defaults to tray for new installs");
+        Check(UiPrefs.Parse("3,0,0,0,0,0,0,0,1,0").CloseToTray, "ui prefs v3 close defaults to tray");
+        Check(!UiPrefs.Parse("5,0,0,0,0,0,0,0,1,0,0,0,0").CloseToTray, "stored exit choice preserved");
         var tray = new UiPrefs { CloseToTray = true, TrayHintShown = true };
         var trayBack = UiPrefs.Parse(tray.Encode());
         Check(trayBack.CloseToTray && trayBack.TrayHintShown, "ui prefs v4 tray roundtrip");
-        Check(!UiPrefs.Parse("4,0,0,0,0,0,0,0,1,0,1").CloseToTray, "ui prefs truncated tray fields rejected");
+        Check(UiPrefs.Parse("4,0,0,0,0,0,0,0,1,0,1").CloseToTray, "ui prefs truncated tray fields fall back to tray default");
         Check(UiPrefs.Parse("4,0,0,0,0,0,0,0,1,0,1,1").Hotkey == 0, "hotkey defaults off for old prefs");
         var hk = new UiPrefs { Hotkey = HotkeyName.Pack(2|1, 'G') };
         Check(UiPrefs.Parse(hk.Encode()).Hotkey == hk.Hotkey

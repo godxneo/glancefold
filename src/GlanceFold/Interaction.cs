@@ -236,7 +236,76 @@ internal sealed partial class MainForm
         catch(System.Runtime.InteropServices.ExternalException){Tell(L10n.S("CopyPath"));}
     }
 
+    // Right-click on an item shows the native Explorer menu (real shell
+    // verbs, extensions and "Open with"); the app's own commands that the
+    // shell cannot know about are appended at the bottom. The custom menu
+    // remains for empty-area clicks, cross-folder selections (the shell
+    // menu needs one parent folder), while a file job is busy, and as a
+    // fallback if the shell menu cannot be built.
     void ShowMenu(Entry item,Point point)
+    {
+        if(busy){Tell(W.Get("busy"));return;}
+        if(item==null){ShowCustomMenu(item,point);return;}
+        var set=Grid.Chosen;
+        if(set.Length==0 || set.Any(x=>x.Lifetime.IsCancellationRequested))return;
+        var titles=new List<string>();
+        var actions=new List<Action>();
+        void Custom(string title,Action run){titles.Add(title);actions.Add(run);}
+        if(set.Length==1 && item.Folder)
+        {
+            Custom(L10n.S("OpenInTab"),OpenSelected);
+            Custom(W.Get("into"),()=>Paste(item.Path));
+        }
+        if(set.Length==1 && item.Kind=="图片" && prefs.Preview)Custom(W.Get("preview"),Preview);
+        if(set.Length==1)Custom(W.Get("rename"),()=>Command("rename"));
+        Custom(L10n.S("CopyPath"),CopyPaths);
+        bool extended=(Control.ModifierKeys&Keys.Shift)!=0;
+        var result=ShellMenu.Show(Handle,Grid.PointToScreen(point),
+            set.Select(x=>x.Path).ToArray(),titles.ToArray(),extended,
+            verb=>{
+                // Native verbs must honour the app's own guards: program
+                // launch confirmation (open/runas) and delete confirmation.
+                if(string.Equals(verb,"delete",StringComparison.OrdinalIgnoreCase))
+                    return !prefs.Confirm || Confirm(W.Get("delete")+"   ·   "+set.Length+" ?\n\n"
+                        +string.Join("\n",set.Take(5).Select(x=>x.Path))+(set.Length>5?"\n…":""));
+                if((string.Equals(verb,"open",StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(verb,"runas",StringComparison.OrdinalIgnoreCase))
+                    && set.Length==1 && item.Kind=="程序")
+                    return Confirm(L10n.S("ConfirmOpen")+Environment.NewLine+item.Path);
+                return true;
+            });
+        if(!result.Shown){ShowCustomMenu(item,point);return;}
+        if(stopped)return;
+        if(result.Custom>=0)
+        {
+            if(item.Lifetime.IsCancellationRequested || !set.SequenceEqual(Grid.Chosen))return;
+            try{actions[result.Custom]();}catch(Exception ex){Warn(ex.Message);}
+            return;
+        }
+        string verb=result.Verb?.ToLowerInvariant();
+        if(verb==null){if(result.Invoked)RefreshAfterShell();return;}
+        if(verb=="cut")
+        {
+            Grid.Cut.Clear();Grid.Cut.UnionWith(set.Select(x=>x.Path));
+            cutVersion=ClipboardVersion();Grid.Invalidate();
+        }
+        else if(verb is not ("open" or "openas" or "openwith" or "edit" or "print"
+            or "printto" or "properties" or "explore" or "runas" or "copy"))
+            RefreshAfterShell(); // delete/paste/third-party may change the folder
+    }
+
+    // Some shell commands finish asynchronously after InvokeCommand
+    // returns, so refresh now and once more shortly after.
+    void RefreshAfterShell()
+    {
+        Reload();
+        var timer=new Timer{Interval=900};
+        timer.Tick+=(_,_)=>{timer.Stop();timer.Dispose();
+            if(!stopped && !busy && !trayHidden)Reload();};
+        timer.Start();
+    }
+
+    void ShowCustomMenu(Entry item,Point point)
     {
         foreach(var old in menu.Items.Cast<ToolStripItem>().ToArray())old.Dispose();
         var set=Grid.Chosen;

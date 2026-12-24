@@ -42,6 +42,7 @@ internal sealed partial class MainForm : Form
     readonly ContextMenuStrip menu = new ContextMenuStrip();
     readonly Timer searchTimer = new Timer { Interval = 180 };
     readonly Timer renderTimer = new Timer { Interval = 120 };
+    readonly Timer shellWarmTimer = new Timer { Interval = 2000 };
     // Independent limits keep recursive statistics from blocking directory listings.
     readonly SemaphoreSlim readers = new SemaphoreSlim(6), counters = new SemaphoreSlim(3);
     readonly FolderStatsCache statsCache = new FolderStatsCache();
@@ -189,8 +190,22 @@ internal sealed partial class MainForm : Form
             if (dragging==null && e.Data.GetData(DataFormats.FileDrop) is string[] files)
                 AddPaths(files.Select(p => File.Exists(p) ? Path.GetDirectoryName(p) : p).Where(Directory.Exists));
         };
+        shellWarmTimer.Tick += (_, _) =>
+        {
+            shellWarmTimer.Stop();
+            if (stopped || IsDisposed) return;
+            // Prefer a real file (video first: its handlers are the slow
+            // ones) so the relevant extensions load; fall back to our exe.
+            string sample = Tabs.SelectMany(t => t.Items)
+                .OrderByDescending(e => e.Kind == "视频")
+                .FirstOrDefault(e => !e.Folder && File.Exists(e.Path))?.Path
+                ?? Application.ExecutablePath;
+            if (!ShellMenu.WarmUp(Handle, sample) && !trayHidden)
+                shellWarmTimer.Start(); // menu was showing; retry once idle
+        };
         Shown += (_, _) => { ApplyBackground(); LayoutBars(); StartSession(); LayoutBars();
-            if (Ui.Hotkey != 0 && !hotkeyRegistered) RegisterConfiguredHotkey(true); };
+            if (Ui.Hotkey != 0 && !hotkeyRegistered) RegisterConfiguredHotkey(true);
+            shellWarmTimer.Start(); };
     }
 
     // One header and one shared right column. Only width and language changes
@@ -883,7 +898,7 @@ internal sealed partial class MainForm : Form
             stopped = true;
             foreach (var t in Tabs) Stop(t);
             pulse.Dispose();
-            renderTimer.Dispose(); searchTimer.Dispose();
+            renderTimer.Dispose(); searchTimer.Dispose(); shellWarmTimer.Dispose();
             DisposeTray();
             bookmarkMenu.Dispose(); recentMenu.Dispose(); menu.Dispose(); tip.Dispose(); headerFont.Dispose(); LocationLabel.Dispose();
         }

@@ -10,7 +10,10 @@ namespace GlanceFold;
 // seven-field format and every older settings file stay untouched.
 // Stored as ui-prefs.txt: version,bookmarkBar,lastVisible,compact,col0..col3
 // [,restoreSession[,bgArgb[,closeToTray,trayHintShown]]]
-// Version 1-3 files (8/9/10 fields) still parse; close defaults to exit.
+// Version 1-3 files (8/9/10 fields) still parse; with no stored close
+// choice, closing minimises to the tray (the default for new installs).
+// A stored 0 in a 12/13-field file is kept as exit: it cannot be told
+// apart from an explicit choice, so it is never overridden.
 // bookmarkBar: 0 = bookmarks only (default), 1 = framed title, 2 = hidden.
 // Column widths are 96-DPI logical pixels; 0 means automatic.
 internal sealed class UiPrefs
@@ -18,7 +21,7 @@ internal sealed class UiPrefs
     internal int BookmarkBar, LastVisible;
     internal bool Compact;
     internal bool RestoreSession = true;
-    internal bool CloseToTray; // false (default) = closing exits the app
+    internal bool CloseToTray = true; // default: minimise to tray; false = exit
     internal bool TrayHintShown;
     internal int Hotkey; // packed mods<<16|vk, 0 = disabled (default off)
     internal int BgArgb; // 0 = default white

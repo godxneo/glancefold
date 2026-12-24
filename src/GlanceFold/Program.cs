@@ -72,6 +72,7 @@ internal static class Program
         using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset,
             "Local\\GlanceFold.Show." + key);
         using var form = new MainForm(store, start);
+        _ = form.Handle; // watcher BeginInvoke needs a handle before Shown
         var watcher = new Thread(() =>
         {
             while (showSignal.WaitOne())
