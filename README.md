@@ -10,7 +10,11 @@ together. Since v1.9.0 you can also manage files right in the card view.
 
 > 中文说明见下方 · 日本語の説明は下にあります
 
-![GlanceFold v1.13.0](docs/screenshot.png)
+| Light theme | Dark theme |
+| --- | --- |
+| ![GlanceFold v1.13.0 light theme](docs/screenshot-light-en.png) | ![GlanceFold v1.13.0 dark theme](docs/screenshot-dark-en.png) |
+
+*GlanceFold v1.13.0 — light (Cream) and dark (Midnight Blue) themes.*
 
 ## What's new in v1.13.0
 
@@ -154,7 +158,11 @@ Thank you!
 
 ## 中文说明
 
-![GlanceFold preview](docs/glancefold-square-promo-zh.png)
+| 浅色主题 | 深色主题 |
+| --- | --- |
+| ![GlanceFold v1.13.0 浅色](docs/screenshot-light.png) | ![GlanceFold v1.13.0 深色](docs/screenshot-dark.png) |
+
+*GlanceFold v1.13.0 — 浅色（奶油）与深色（午夜蓝）主题。*
 
 **把 Windows 文件夹变成封面卡片墙，像浏览器一样用标签页浏览，现在还能直接管理文件。**
 
@@ -208,6 +216,12 @@ GlanceFold 免费开源。如果它帮你把文件夹整理得更顺眼，
 欢迎在 [爱发电](https://afdian.com/a/glancefold) 发电支持，谢谢！
 
 ## 日本語の説明
+
+| ライトテーマ | ダークテーマ |
+| --- | --- |
+| ![GlanceFold v1.13.0 ライト](docs/screenshot-light-ja.png) | ![GlanceFold v1.13.0 ダーク](docs/screenshot-dark-ja.png) |
+
+*GlanceFold v1.13.0 — ライト（クリーム）とダーク（ミッドナイトブルー）。*
 
 **Windows のフォルダを表紙カードの壁として、ブラウザのようなタブで閲覧。カード表示のままファイル管理もできます。**
 
