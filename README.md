@@ -2,33 +2,30 @@
 
 **Your folders, at a glance — browse Windows folders as a visual card wall, with browser-style tabs.**
 
-GlanceFold is a tiny, portable Windows app (a single ~325 KB executable, no
-installer, no account, no network) that turns any folder — even a whole drive —
+GlanceFold is a tiny, portable Windows app (a single ~360 KB executable, no
+installer, no account, offline except manual update check) that turns any folder — even a whole drive —
 into a wall of cover cards. Pick several folders and each one gets its own tab,
 so your games, videos and project folders stay separate instead of mixed
 together. Since v1.9.0 you can also manage files right in the card view.
 
 > 中文说明见下方 · 日本語の説明は下にあります
 
-![GlanceFold v1.12.0](docs/screenshot.png)
+![GlanceFold v1.13.0](docs/screenshot.png)
 
-## What's new in v1.12.0
+## What's new in v1.13.0
 
-Closing the window now minimizes to the system tray by default (first
-time shows a balloon hint; switch to exit in Settings if you prefer),
-right-click uses the native Windows shell menu — including "Open with"
-with all your registered players and shell extensions — with a background
-warm-up so the first right-click is fast. Also a custom global show/hide
-hotkey (off by default — set your own key), recent folders, tab aliases
-and cached folder sizes, plus fixes for upside-down video/image
-thumbnails from v1.11.0, hover flicker and pure-black backgrounds not
-persisting. Thanks to cngcb （西风） for the tray suggestion.
+Closing now asks whether to minimize to the tray or exit (remember your
+choice), light and dark themes each get 7 named colour schemes with custom
+backgrounds, drag an image onto a folder card to set its cover, batch
+rename with preview, drag/pin tabs, an Apply button in Settings, and a
+manual check-for-updates button (network only when clicked). Dark-mode
+contrast and flicker are fixed. Microsoft Store version is in preparation;
+the portable build remains unsigned.
 
-v1.12.0 关闭窗口默认最小化到托盘（首次气泡提示，设置里可改退出）、
-右键改用 Windows 原生菜单（含「打开方式」全部播放器与 shell 扩展，
-后台预热使第一次右键也快）、自定义全局显隐快捷键（默认关闭，自己设键）、
-最近文件夹、标签别名和文件夹大小缓存；修复 v1.11.0 视频/图片封面倒置、
-悬停颤动和纯黑背景重启变灰。
+v1.13.0 关闭时弹窗选择最小化到托盘或退出（可记住）、浅色/深色各 7 套
+命名配色可自定义、拖图片到卡片设封面、批量重命名预览、标签拖动/固定、
+设置「应用」按钮、手动检查更新；修复深色对比度与闪烁。微软商店版准备中，
+绿色版未签名，首次运行可能出现 SmartScreen 提示。
 
 v1.11.0 added a bookmark bar with colours, type filter, session restore,
 compact/draggable detail columns and background colour customization.
@@ -106,13 +103,13 @@ Switch between games, movies, albums and design projects. Double-click a folder 
   before they run; tabs survive external drives being unplugged (F5 to retry
   after reconnecting), and inaccessible paths are shown as unavailable
   instead of silently vanishing.
-- **Private by design** — fully offline, no telemetry, no account. The only
+- **Private by design** — offline by default (manual update check only), no telemetry, no account. The only
   files it writes are small settings files in `%AppData%\GlanceFold`
   (folders, language, card size, hidden-items toggle, preferences).
 
 ## Download
 
-Grab `GlanceFold-1.12.0-Windows.zip` from the
+Grab `GlanceFold-1.13.0-Windows.zip` from the
 [latest release](https://github.com/godxneo/glancefold/releases/latest),
 unzip it to a new folder (quit the old version first when upgrading; your
 settings carry over), and double-click `GlanceFold.exe`. Windows 10/11
@@ -161,7 +158,7 @@ Thank you!
 
 **把 Windows 文件夹变成封面卡片墙，像浏览器一样用标签页浏览，现在还能直接管理文件。**
 
-GlanceFold 是一个极小的绿色软件（单个 exe 约 325KB，不用安装、不用注册、
+GlanceFold 是一个极小的绿色软件（单个 exe 约 360KB，不用安装、不用注册、
 不联网），把任意文件夹——甚至整个硬盘——显示成封面卡片墙。选多个文件夹时
 每个文件夹一个标签页，游戏、视频、项目各看各的，不会混在一起。
 
@@ -200,7 +197,7 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 325KB，不用安装�
 - 隐私：完全离线，无遥测，只在 `%AppData%\GlanceFold` 存几个小设置文件
 
 下载 [最新 Release](https://github.com/godxneo/glancefold/releases/latest) 里的
-`GlanceFold-1.12.0-Windows.zip`，解压到新目录双击 `GlanceFold.exe` 即可
+`GlanceFold-1.13.0-Windows.zip`，解压到新目录双击 `GlanceFold.exe` 即可
 （升级前先退出旧版，设置会自动沿用；Windows 10/11 自带 .NET Framework 4.8）。
 
 exe 暂无数字签名，首次运行 SmartScreen 可能拦截，点「更多信息 → 仍要运行」。
@@ -215,7 +212,7 @@ GlanceFold 免费开源。如果它帮你把文件夹整理得更顺眼，
 **Windows のフォルダを表紙カードの壁として、ブラウザのようなタブで閲覧。カード表示のままファイル管理もできます。**
 
 GlanceFold は、インストール不要・登録不要・オフラインで動く
-小さな Windows アプリ（exe 約325KB）です。フォルダやドライブ全体を
+小さな Windows アプリ（exe 約360KB）です。フォルダやドライブ全体を
 表紙カードの壁として表示し、複数のフォルダはタブごとに独立して
 閲覧できます。
 
@@ -239,7 +236,7 @@ GlanceFold は、インストール不要・登録不要・オフラインで動
 - プライバシー：完全オフライン、テレメトリなし
 
 [最新リリース](https://github.com/godxneo/glancefold/releases/latest) から
-`GlanceFold-1.12.0-Windows.zip` をダウンロードし、展開して
+`GlanceFold-1.13.0-Windows.zip` をダウンロードし、展開して
 `GlanceFold.exe` をダブルクリックするだけです
 （Windows 10/11 には .NET Framework 4.8 が標準搭載）。
 
