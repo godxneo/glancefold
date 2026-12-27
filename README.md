@@ -23,12 +23,12 @@ choice), light and dark themes each get 7 named colour schemes with custom
 backgrounds, drag an image onto a folder card to set its cover, batch
 rename with preview, drag/pin tabs, an Apply button in Settings, and a
 manual check-for-updates button (network only when clicked). Dark-mode
-contrast and flicker are fixed. Microsoft Store version is in preparation;
+contrast and flicker are fixed. Now also on the [Microsoft Store](https://apps.microsoft.com/detail/9NCB4H3CZT31) (signed by Microsoft, no SmartScreen prompt);
 the portable build remains unsigned.
 
 v1.13.0 关闭时弹窗选择最小化到托盘或退出（可记住）、浅色/深色各 7 套
 命名配色可自定义、拖图片到卡片设封面、批量重命名预览、标签拖动/固定、
-设置「应用」按钮、手动检查更新；修复深色对比度与闪烁。微软商店版准备中，
+设置「应用」按钮、手动检查更新；修复深色对比度与闪烁。微软商店版已上架（[Microsoft Store](https://apps.microsoft.com/detail/9NCB4H3CZT31)，微软签名，安装不跳 SmartScreen）；
 绿色版未签名，首次运行可能出现 SmartScreen 提示。
 
 v1.11.0 added a bookmark bar with colours, type filter, session restore,
@@ -113,7 +113,9 @@ Switch between games, movies, albums and design projects. Double-click a folder 
 
 ## Download
 
-Grab `GlanceFold-1.13.0-Windows.zip` from the
+**Microsoft Store (recommended):** [Get GlanceFold from the Microsoft Store](https://apps.microsoft.com/detail/9NCB4H3CZT31) — signed by Microsoft, automatic updates, no SmartScreen prompt.
+
+**Portable:** Grab `GlanceFold-1.13.0-Windows.zip` from the
 [latest release](https://github.com/godxneo/glancefold/releases/latest),
 unzip it to a new folder (quit the old version first when upgrading; your
 settings carry over), and double-click `GlanceFold.exe`. Windows 10/11
@@ -204,7 +206,9 @@ GlanceFold 是一个极小的绿色软件（单个 exe 约 360KB，不用安装�
 - 多语言：10 种语言，默认跟随系统（不支持的语言用英文），右上角可切换
 - 隐私：完全离线，无遥测，只在 `%AppData%\GlanceFold` 存几个小设置文件
 
-下载 [最新 Release](https://github.com/godxneo/glancefold/releases/latest) 里的
+**微软商店（推荐）：** [在 Microsoft Store 获取 GlanceFold](https://apps.microsoft.com/detail/9NCB4H3CZT31)，微软签名、自动更新、安装不跳 SmartScreen。
+
+**绿色版：** 下载 [最新 Release](https://github.com/godxneo/glancefold/releases/latest) 里的
 `GlanceFold-1.13.0-Windows.zip`，解压到新目录双击 `GlanceFold.exe` 即可
 （升级前先退出旧版，设置会自动沿用；Windows 10/11 自带 .NET Framework 4.8）。
 
@@ -249,10 +253,12 @@ GlanceFold は、インストール不要・登録不要・オフラインで動
 - 多言語：10言語対応（システム言語に自動追従、右上で切替可）
 - プライバシー：完全オフライン、テレメトリなし
 
-[最新リリース](https://github.com/godxneo/glancefold/releases/latest) から
+**Microsoft Store（おすすめ）：** [Microsoft Store で GlanceFold を入手](https://apps.microsoft.com/detail/9NCB4H3CZT31)。Microsoft 署名済み、自動更新、SmartScreen 警告なし。
+
+**ポータブル版：** [最新リリース](https://github.com/godxneo/glancefold/releases/latest) から
 `GlanceFold-1.13.0-Windows.zip` をダウンロードし、展開して
 `GlanceFold.exe` をダブルクリックするだけです
 （Windows 10/11 には .NET Framework 4.8 が標準搭載）。
 
-exe は未署名のため、初回は SmartScreen の警告が出る場合があります
+ポータブル版 exe は未署名のため、初回は SmartScreen の警告が出る場合があります
 （「詳細情報」→「実行」）。
